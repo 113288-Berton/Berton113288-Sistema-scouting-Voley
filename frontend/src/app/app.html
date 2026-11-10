@@ -1,0 +1,46 @@
+<main class="shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Scouting de vóley, inicio">
+      <span class="brand-mark">SV</span>
+      <span>Scouting <strong>de vóley</strong></span>
+    </a>
+    <span class="environment">Entorno de desarrollo</span>
+  </header>
+
+  <section class="intro" aria-labelledby="page-title">
+    <p class="eyebrow">Sistema de análisis técnico-táctico</p>
+    <h1 id="page-title">El partido, visto en detalle.</h1>
+    <p class="lead">Una base para registrar equipos, jugadores, sets, rotaciones y acciones durante cada partido.</p>
+  </section>
+
+  <section class="connection-card" aria-labelledby="connection-title" aria-live="polite">
+    <div class="card-heading">
+      <div>
+        <p class="eyebrow">Estado del sistema</p>
+        <h2 id="connection-title">Conexión con el backend</h2>
+      </div>
+      <span class="status-dot" [class.online]="status() !== null" [class.offline]="hasError()"></span>
+    </div>
+
+    @if (isLoading()) {
+      <p class="message">Consultando la API...</p>
+    } @else if (status(); as apiStatus) {
+      <p class="message success">API disponible</p>
+      <dl class="details">
+        <div><dt>Servicio</dt><dd>{{ apiStatus.servicio }}</dd></div>
+        <div><dt>Estado</dt><dd>{{ apiStatus.estado }}</dd></div>
+        <div><dt>Hora del servidor</dt><dd>{{ apiStatus.horaServidor | date: 'short' }}</dd></div>
+      </dl>
+    } @else {
+      <p class="message error">No se pudo conectar con la API.</p>
+      <p class="hint">Verificá que los servicios estén iniciados y volvé a intentar.</p>
+    }
+
+    @if (!isLoading() && hasError()) {
+      <button type="button" class="retry-button" (click)="checkConnection()">Reintentar conexión</button>
+    }
+  </section>
+
+  <footer class="footer">Proyecto académico · Vóley · Registro y análisis de partido</footer>
+</main>
+<router-outlet />
