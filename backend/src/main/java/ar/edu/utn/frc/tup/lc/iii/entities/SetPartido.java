@@ -36,7 +36,19 @@ public class SetPartido {
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private EstadoSet estado = EstadoSet.EN_CURSO;
+    private EstadoSet estado = EstadoSet.PENDIENTE;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "equipo_saque_inicial_id")
+    private Equipo equipoSaqueInicial;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "equipo_al_saque_id")
+    private Equipo equipoAlSaque;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "equipo_ganador_id")
+    private Equipo equipoGanador;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -49,4 +61,8 @@ public class SetPartido {
     @OneToMany(mappedBy = "setPartido", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("registradaEn ASC")
     private List<Accion> acciones = new ArrayList<>();
+
+    @OneToMany(mappedBy = "setPartido", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("secuencia ASC")
+    private List<PuntoSet> puntos = new ArrayList<>();
 }

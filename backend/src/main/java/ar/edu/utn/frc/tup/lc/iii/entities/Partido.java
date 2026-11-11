@@ -40,6 +40,11 @@ public class Partido {
     @Column(nullable = false, length = 20)
     private EstadoPartido estado = EstadoPartido.PROGRAMADO;
 
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(name = "modo_marcador", nullable = false, length = 20)
+    private ModoMarcador modoMarcador = ModoMarcador.MANUAL;
+
     @OneToMany(mappedBy = "partido", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("numero ASC")
     private List<SetPartido> sets = new ArrayList<>();
