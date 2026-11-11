@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface SetPartidoRepository extends JpaRepository<SetPartido, Long> {
     List<SetPartido> findByPartidoIdOrderByNumero(Long partidoId);
+    java.util.Optional<SetPartido> findByPartidoIdAndNumero(Long partidoId, Integer numero);
+    java.util.Optional<SetPartido> findTopByPartidoIdOrderByNumeroDesc(Long partidoId);
 }
