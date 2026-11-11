@@ -62,8 +62,17 @@ public class PartidoService {
         SetPartido anterior = sets.findTopByPartidoIdOrderByNumeroDesc(partidoId).orElseThrow();
         if (anterior.getEstado() != EstadoSet.FINALIZADO) throw new ConflictoException("Debe finalizarse el set actual antes de crear otro.");
         if (anterior.getNumero() >= 5) throw new ConflictoException("Un partido no puede tener más de cinco sets.");
-        Equipo saque = equipo(req.equipoSaqueInicialId());
-        if (!esParticipante(saque, p.getEquipoLocal(), p.getEquipoVisitante())) throw new ConflictoException("El equipo que saca debe participar del partido.");
+        Equipo saque;
+        if (anterior.getNumero() == 4) {
+            if (req.equipoSaqueInicialId() == null) throw new ConflictoException("Elegí el equipo que inicia el saque según el sorteo del tie-break.");
+            saque = equipo(req.equipoSaqueInicialId());
+            if (!esParticipante(saque, p.getEquipoLocal(), p.getEquipoVisitante())) throw new ConflictoException("El equipo que saca debe participar del partido.");
+        } else {
+            saque = anterior.getEquipoSaqueInicial().getId().equals(p.getEquipoLocal().getId())
+                    ? p.getEquipoVisitante() : p.getEquipoLocal();
+            if (req.equipoSaqueInicialId() != null && !req.equipoSaqueInicialId().equals(saque.getId()))
+                throw new ConflictoException("En los sets 2 a 4 inicia el saque el equipo que no sacó primero en el set anterior.");
+        }
         crearSet(p, anterior.getNumero()+1, saque, p.getEquipoLocal(), req.local(), p.getEquipoVisitante(), req.visitante());
         SetPartido nuevo = sets.findByPartidoIdAndNumero(partidoId, anterior.getNumero()+1).orElseThrow();
         nuevo.setEstado(EstadoSet.EN_CURSO); p.setEstado(EstadoPartido.EN_CURSO);
@@ -143,7 +152,23 @@ public class PartidoService {
         for(Rotacion r:rotaciones.findBySetPartidoIdAndNumeroGreaterThanOrderByNumeroAsc(set.getId(),0)) current.putIfAbsent(r.getEquipo().getId(),r);
         for(PuntoSet point:puntos.findBySetPartidoIdOrderBySecuenciaAsc(set.getId())) if(point.isActivo()) {
             Equipo scorer=point.getEquipoAnotador(); if(scorer.getId().equals(set.getPartido().getEquipoLocal().getId())) local++; else visitante++;
-            if(!scorer.getId().equals(servidor.getId())) { Rotacion before=current.get(scorer.getId()); if(before!=null) { Rotacion next=rotar(before, nroRot+1); current.put(scorer.getId(),next); nroRot++; } servidor=scorer; }
+            if(!scorer.getId().equals(servidor.getId())) {
+                Equipo previousServer=servidor;
+                Rotacion before=current.get(scorer.getId());
+                if(before!=null) { Rotacion next=rotar(before, nroRot+1); nroRot++; current.put(scorer.getId(),next); }
+                Rotacion receiving=current.get(scorer.getId());
+                if(receiving!=null && receiving.isLiberoActivo() && jugadorEn(receiving,4).getJugador().getId().equals(receiving.getJugadorLibero().getId())) {
+                    Rotacion restored=sustituirLibero(receiving,nroRot+1,false);nroRot++;current.put(scorer.getId(),restored);
+                }
+                servidor=scorer;
+                Rotacion lostServe=current.get(previousServer.getId());
+                if(lostServe!=null && lostServe.getJugadorLibero()!=null && !lostServe.isLiberoActivo()) {
+                    PosicionRotacion servingSlot=jugadorEn(lostServe,1);
+                    if(servingSlot!=null && servingSlot.getPosicion()==1 && servingSlot.getJugador().getPosicion()==PosicionJugador.CENTRAL) {
+                        Rotacion defensive=sustituirLibero(lostServe,nroRot+1,true);nroRot++;current.put(previousServer.getId(),defensive);
+                    }
+                }
+            }
         }
         set.setPuntosLocal(local); set.setPuntosVisitante(visitante); set.setEquipoAlSaque(servidor);
         int objetivo=set.getNumero()==5?15:25;
@@ -159,9 +184,24 @@ public class PartidoService {
 
     private Rotacion rotar(Rotacion old,int number) {
         List<PosicionRotacion> slots=old.getJugadoresEnCancha().stream().sorted(Comparator.comparing(PosicionRotacion::getPosicion)).toList();
-        Rotacion r=new Rotacion(); r.setSetPartido(old.getSetPartido()); r.setEquipo(old.getEquipo()); r.setJugadorLibero(old.getJugadorLibero()); r.setNumero(number); rotaciones.save(r);
+        Rotacion r=new Rotacion(); r.setSetPartido(old.getSetPartido()); r.setEquipo(old.getEquipo()); r.setJugadorLibero(old.getJugadorLibero()); r.setJugadorReemplazadoPorLibero(old.getJugadorReemplazadoPorLibero()); r.setLiberoActivo(old.isLiberoActivo()); r.setNumero(number); rotaciones.save(r);
         for(PosicionRotacion slot:slots) { PosicionRotacion n=new PosicionRotacion(); n.setRotacion(r); n.setPosicion(slot.getPosicion()==1?6:slot.getPosicion()-1); n.setJugador(slot.getJugador()); posiciones.save(n); r.getJugadoresEnCancha().add(n); }
         return r;
+    }
+
+    private PosicionRotacion jugadorEn(Rotacion rotation,int position) {
+        return rotation.getJugadoresEnCancha().stream().filter(slot->slot.getPosicion()==position).findFirst().orElseThrow();
+    }
+
+    private Rotacion sustituirLibero(Rotacion old,int number,boolean entra) {
+        Rotacion next=new Rotacion();next.setSetPartido(old.getSetPartido());next.setEquipo(old.getEquipo());next.setJugadorLibero(old.getJugadorLibero());next.setNumero(number);
+        next.setLiberoActivo(entra);next.setJugadorReemplazadoPorLibero(entra?jugadorEn(old,1).getJugador():null);rotaciones.save(next);
+        for(PosicionRotacion slot:old.getJugadoresEnCancha()) {
+            PosicionRotacion copy=new PosicionRotacion();copy.setRotacion(next);copy.setPosicion(slot.getPosicion());
+            copy.setJugador(entra&&slot.getPosicion()==1?old.getJugadorLibero():!entra&&slot.getPosicion()==4?old.getJugadorReemplazadoPorLibero():slot.getJugador());
+            posiciones.save(copy);next.getJugadoresEnCancha().add(copy);
+        }
+        return next;
     }
 
     private PartidoResponseDto respuesta(Partido p) {
@@ -171,7 +211,7 @@ public class PartidoService {
         int wl=(int)partidoSets.stream().filter(s->s.getEquipoGanador()!=null&&s.getEquipoGanador().getId().equals(p.getEquipoLocal().getId())).count();
         int wv=(int)partidoSets.stream().filter(s->s.getEquipoGanador()!=null&&s.getEquipoGanador().getId().equals(p.getEquipoVisitante().getId())).count();
         var setDtos=partidoSets.stream().map(s->{var rs=rotaciones.findBySetPartidoIdAndNumeroGreaterThanOrderByNumeroAsc(s.getId(),0); Map<Long,Rotacion> latest=new LinkedHashMap<>(); rs.forEach(r->latest.put(r.getEquipo().getId(),r));
-            var rd=latest.values().stream().map(r->new PartidoResponseDto.RotacionDto(r.getEquipo().getId(),r.getNumero(),r.getJugadorLibero()==null?null:r.getJugadorLibero().getId(),r.getJugadoresEnCancha().stream().sorted(Comparator.comparing(PosicionRotacion::getPosicion)).map(pos->new PartidoResponseDto.JugadorPosicionDto(pos.getJugador().getId(),pos.getJugador().getNombre(),pos.getPosicion())).toList())).toList();
+            var rd=latest.values().stream().map(r->new PartidoResponseDto.RotacionDto(r.getEquipo().getId(),r.getNumero(),r.getJugadorLibero()==null?null:r.getJugadorLibero().getId(),r.isLiberoActivo(),r.getJugadorReemplazadoPorLibero()==null?null:r.getJugadorReemplazadoPorLibero().getId(),r.getJugadoresEnCancha().stream().sorted(Comparator.comparing(PosicionRotacion::getPosicion)).map(pos->new PartidoResponseDto.JugadorPosicionDto(pos.getJugador().getId(),pos.getJugador().getNombre(),pos.getPosicion())).toList())).toList();
             var pd=puntos.findBySetPartidoIdOrderBySecuenciaAsc(s.getId()).stream().map(pt->new PartidoResponseDto.PuntoDto(pt.getId(),pt.getSecuencia(),pt.getEquipoAnotador().getId(),pt.getEquipoAnotadorOriginal()==null?null:pt.getEquipoAnotadorOriginal().getId(),pt.isActivo(),pt.getMotivoCorreccion())).toList();
             return new PartidoResponseDto.SetDto(s.getId(),s.getNumero(),s.getPuntosLocal(),s.getPuntosVisitante(),s.getEstado(),s.getEquipoSaqueInicial()==null?null:s.getEquipoSaqueInicial().getId(),s.getEquipoAlSaque()==null?null:s.getEquipoAlSaque().getId(),s.getEquipoGanador()==null?null:s.getEquipoGanador().getId(),rd,pd);
         }).toList();
