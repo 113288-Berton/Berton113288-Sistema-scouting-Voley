@@ -15,7 +15,8 @@ public record PartidoResponseDto(Long id, LocalDateTime fechaHora, EstadoPartido
                          Long equipoGanadorId, List<RotacionDto> rotaciones, List<PuntoDto> puntos) {}
     public record PuntoDto(Long id, Integer secuencia, Long equipoAnotadorId,
                            Long equipoAnotadorOriginalId, boolean activo, String motivoCorreccion) {}
-    public record RotacionDto(Long equipoId, Integer numero, Long liberoId,
+    public record RotacionDto(Long equipoId, Integer numero, Long liberoId, boolean liberoActivo,
+                              Long jugadorReemplazadoPorLiberoId,
                               List<JugadorPosicionDto> titulares) {}
     public record JugadorPosicionDto(Long jugadorId, String nombre, Integer posicion) {}
 }

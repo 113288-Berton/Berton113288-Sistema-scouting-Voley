@@ -1,0 +1,74 @@
+<section class="arena" aria-label="Cancha y rotaciones del partido">
+  <header class="arena-header">
+    <div><p>VISTA TÁCTICA</p><h2>Los seis, en juego.</h2></div>
+    <button type="button" class="rotation-toggle" [class.active]="showRotation()" [attr.aria-pressed]="showRotation()" (click)="showRotation.set(!showRotation())">↻ Recorrido de rotación</button>
+  </header>
+  <div class="team-ribbon">
+    <span><i class="local-dot"></i>{{local().nombre}}<small>LOCAL</small></span>
+    <span><i class="visitor-dot"></i>{{visitor().nombre}}<small>VISITANTE</small></span>
+  </div>
+  <div class="court-stage">
+    <svg class="arena-svg" [attr.viewBox]="compact() ? '0 0 620 1120' : '0 0 1120 620'" role="group" aria-label="Cancha completa. Seleccioná un jugador para ver sus datos.">
+      <defs>
+        <pattern id="court-grain" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M0 0H80M0 40H80M40 0V40M20 40V80" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1"/></pattern>
+        <pattern id="net-mesh" width="8" height="12" patternUnits="userSpaceOnUse"><path d="M0 0H8V12" fill="none" stroke="#e9f6fb" stroke-opacity=".55" stroke-width="1"/></pattern>
+        <linearGradient id="floor-light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#edbc7a"/><stop offset="1" stop-color="#d99b58"/></linearGradient>
+        <marker id="rotation-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#fff"/></marker>
+        <symbol id="volleyball-athlete" viewBox="-44 -70 88 122">
+          <ellipse cx="0" cy="43" rx="32" ry="7" fill="#12283b" opacity=".23"/>
+          <path d="M-12 13L-15 35M12 13L15 35" stroke="#b9774e" stroke-width="11" stroke-linecap="round"/>
+          <path d="M-15 30L-16 39M15 30L16 39" stroke="#fff" stroke-width="10"/>
+          <path d="M-16 39L-24 42M16 39L24 42" stroke="#203247" stroke-width="10" stroke-linecap="round"/>
+          <path d="M-21 -30L-30 -7M21 -30L30 -7" stroke="#dca477" stroke-width="10" stroke-linecap="round"/>
+          <path d="M-20 5L-18 19H-4L0 10L4 19H18L20 5" fill="#172d43"/>
+          <path d="M-10 -42L-24 -35L-28 -22L-18 -18L-18 7H18V-18L28 -22L24 -35L10 -42Z" class="athlete-shirt"/>
+          <path d="M-10 -41Q0 -29 10 -41M-18 -18V5M18 -18V5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+          <rect x="-5" y="-47" width="10" height="10" rx="3" fill="#c88b62"/>
+          <ellipse cy="-54" rx="12" ry="14" fill="#e2ae83"/>
+          <path d="M-12 -53Q-17 -72 0 -70Q17 -72 12 -52L8 -61Q-3 -58 -8 -62Z" fill="#253345"/>
+        </symbol>
+      </defs>
+      <g [attr.transform]="compact() ? 'translate(620 0) rotate(90)' : null" aria-hidden="true">
+        <rect width="1120" height="620" rx="24" class="free-zone"/>
+        <rect x="80" y="70" width="960" height="480" fill="url(#floor-light)"/>
+        <rect x="80" y="70" width="960" height="480" fill="url(#court-grain)"/>
+        <rect x="400" y="70" width="320" height="480" fill="#fff" opacity=".1"/>
+        <rect x="80" y="70" width="960" height="480" fill="none" stroke="#fff5dd" stroke-width="4"/>
+        <path d="M400 70V550M720 70V550" stroke="#fff5dd" stroke-width="3"/>
+        <path d="M80 55V30M80 565V590M1040 55V30M1040 565V590" stroke="#ffffff55" stroke-width="2"/>
+        <text x="240" y="42" class="floor-label">ZONA DE DEFENSA</text><text x="880" y="42" class="floor-label">ZONA DE DEFENSA</text>
+        <text x="560" y="594" class="floor-label">SEIS EN JUEGO · 18 × 9 M</text>
+        <rect x="553" y="54" width="14" height="516" rx="5" fill="#102c3d66" transform="translate(9 3)"/>
+        <rect x="552" y="54" width="16" height="516" fill="#1d3e50"/>
+        <rect x="552" y="54" width="16" height="516" fill="url(#net-mesh)"/>
+        <path d="M552 54V570M568 54V570" stroke="#eff9ff" stroke-width="3"/>
+        <circle cx="560" cy="54" r="8" fill="#fff"/><circle cx="560" cy="570" r="8" fill="#fff"/>
+      </g>
+      @if(showRotation()){
+        <g class="rotation-route" aria-hidden="true"><path [attr.d]="rotationPath(true)"/><path [attr.d]="rotationPath(false)"/></g>
+      }
+      @for(athlete of athletes(); track athlete.jugadorId){
+        <g class="athlete" [class.away]="!athlete.local" [class.libero]="athlete.liberoActive" [class.selected]="selectedId()===athlete.jugadorId" [class.serving]="athlete.serving" [style.transform]="transform(athlete.posicion, athlete.local)" role="button" tabindex="0" [attr.aria-pressed]="selectedId()===athlete.jugadorId" [attr.aria-label]="athlete.nombre+', camiseta '+athlete.jersey+', zona '+athlete.posicion+(athlete.liberoActive?', líbero en cancha':'')+(athlete.serving?', al saque':'')" (click)="selectedId.set(athlete.jugadorId)" (keydown.enter)="selectedId.set(athlete.jugadorId)" (keydown.space)="$event.preventDefault(); selectedId.set(athlete.jugadorId)">
+          <title>{{athlete.teamName}} · {{athlete.nombre}} · Zona {{athlete.posicion}}</title>
+          <ellipse class="athlete-halo" cy="5" rx="60" ry="63"/>
+          <use href="#volleyball-athlete" x="-44" y="-70" width="88" height="122"/>
+          <text y="-8" class="jersey-number">{{athlete.jersey}}</text>
+          <g transform="translate(44 -41)"><circle r="15" class="zone-badge"/><text y="5" class="zone-label">{{athlete.posicion}}</text></g>
+          @if(athlete.liberoActive){<g transform="translate(-44 -41)" aria-label="Líbero en cancha"><circle r="15" class="libero-badge"/><text y="5" class="libero-mark">L</text></g>}
+          @if(athlete.serving){<g transform="translate(-47 -32)" aria-hidden="true"><circle r="15" fill="#fff6cd" stroke="#e6b849" stroke-width="2"/><path d="M-13 -5Q4 -10 12 7M-6 -13Q-9 6 9 12M1 -14Q13 -4 4 13" fill="none" stroke="#315d9b" stroke-width="2"/></g>}
+          <rect x="-86" y="53" width="172" height="30" rx="10" class="nameplate"/>
+          <text y="74" class="athlete-name">{{shortName(athlete.nombre)}}</text>
+        </g>
+      }
+    </svg>
+  </div>
+  <footer class="arena-footer" aria-live="polite">
+    @if(selected(); as player){
+      <span class="selected-jersey" [class.away]="!player.local">{{player.jersey}}</span>
+      <div><strong>{{player.nombre}}</strong><span>{{player.teamName}} · {{player.role}} · Zona {{player.posicion}}{{player.serving?' · Al saque':''}}</span></div>
+      <button type="button" class="close-selection" (click)="selectedId.set(null)" aria-label="Cerrar detalle del jugador">×</button>
+    }@else{
+      <span class="tactical-icon">↻</span><div><strong>Cada recuperación de saque, una rotación.</strong><span>Tocá un jugador para seguir su posición. La pelota identifica al sacador.</span></div>
+    }
+  </footer>
+</section>

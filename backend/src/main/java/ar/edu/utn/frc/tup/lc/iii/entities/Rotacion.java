@@ -42,6 +42,13 @@ public class Rotacion {
     @JoinColumn(name = "jugador_libero_id")
     private Jugador jugadorLibero;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "jugador_reemplazado_por_libero_id")
+    private Jugador jugadorReemplazadoPorLibero;
+
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean liberoActivo;
+
     @OneToMany(mappedBy = "rotacion", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("posicion ASC")
     private List<PosicionRotacion> jugadoresEnCancha = new ArrayList<>();
