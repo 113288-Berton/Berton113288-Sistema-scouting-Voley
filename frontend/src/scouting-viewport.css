@@ -1,0 +1,100 @@
+/* El tablero en vivo se ajusta al alto disponible; el historial se abre encima. */
+app-scouting.scout-live.scout-live .scouting-heading { display:none; }
+app-scouting.scout-live.scout-live .match-console-header { padding:7px 14px; }
+app-scouting.scout-live.scout-live .console-team b { font-size:clamp(1.8rem,4vh,2.5rem); }
+app-scouting.scout-live.scout-live .console-center { gap:2px; }
+app-scouting.scout-live.scout-live .scout-modes { margin:4px 0; }
+app-scouting.scout-live.scout-live .scout-modes button { padding:6px 12px; font-size:.8rem; }
+app-scouting.scout-live.scout-live .rally-console { position:relative; }
+app-scouting.scout-live.scout-live .quick-court { padding:10px 14px; }
+app-scouting.scout-live.scout-live .court-heading strong { font-size:.95rem; }
+app-scouting.scout-live.scout-live .court-heading small { margin-top:2px; }
+app-scouting.scout-live.scout-live .serve-indicator { margin:3px 0; padding:3px 9px; }
+app-scouting.scout-live.scout-live .quick-court .court-names { margin:3px 0; }
+app-scouting.scout-live.scout-live .court-workspace { grid-template-columns:minmax(48px,80px) minmax(0,calc((100dvh - 370px) * 1.7857)) minmax(48px,80px); justify-content:center; }
+app-scouting.scout-live.scout-live .court-roster { gap:3px; }
+app-scouting.scout-live.scout-live .court-roster button { min-height:27px; padding:2px; }
+app-scouting.scout-live.scout-live .court-roster small { color:#d1e8e5; font-size:.62rem; }
+app-scouting.scout-live.scout-live .bench-pages { display:flex; align-items:center; justify-content:center; gap:4px; color:#fff; font-size:.65rem; }
+app-scouting.scout-live.scout-live .bench-pages button { min-height:23px; min-width:22px; }
+app-scouting.scout-live.scout-live .court-choices { flex:1; min-height:0; grid-template-rows:repeat(3,minmax(0,1fr)); }
+app-scouting.scout-live.scout-live .court-choices button { min-height:0; height:100%; font-size:clamp(.7rem,1vw,1rem); }
+app-scouting.scout-live.scout-live .assessment { flex:none; min-width:0; }
+app-scouting.scout-live.scout-live .assessment > span { display:block; color:#45586c; font-size:clamp(.55rem,.7vw,.7rem); font-weight:800; margin-bottom:3px; }
+app-scouting.scout-live.scout-live .assessment > span small { font-weight:500; }
+app-scouting.scout-live.scout-live .assessment > div { display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px; }
+app-scouting.scout-live.scout-live .assessment button { min-width:0; min-height:27px; padding:3px 2px; border:1px solid #a8b7c3; border-radius:4px; background:#fff; color:#263b50; font-size:clamp(.56rem,.7vw,.72rem); font-weight:800; }
+app-scouting.scout-live.scout-live .assessment button[aria-pressed='true'] { outline:2px solid #345679; outline-offset:-2px; background:#e2ebf2; }
+app-scouting.scout-live.scout-live .assessment .positive[aria-pressed='true'] { background:#ccefdc; color:#07542f; outline-color:#178448; }
+app-scouting.scout-live.scout-live .assessment .negative[aria-pressed='true'] { background:#ffdfd9; color:#8a271b; outline-color:#c33f31; }
+app-scouting.scout-live.scout-live .assessment > small { color:#53627a; font-size:.6rem; }
+app-scouting.scout-live.scout-live .libero-panel .court-choices { grid-template-columns:1fr; }
+app-scouting.scout-live.scout-live .court-visual:has(.court-action-panel) .ball-overlay { z-index:1; }
+app-scouting.scout-live.scout-live .zone { cursor:default; }
+app-scouting.scout-live.scout-live .court-shirt.libero circle { fill:#fff9de; stroke:#1c3853; stroke-width:3; }
+app-scouting.scout-live.scout-live .court-shirt.libero text { fill:#173b58; }
+app-scouting.scout-live.scout-live .substitution-backdrop { position:fixed; inset:0; z-index:30; display:grid; place-items:center; padding:12px; background:#101f30c7; }
+app-scouting.scout-live.scout-live .substitution-dialog { width:min(480px,100%); max-height:calc(100dvh - 24px); overflow:auto; background:#fffaf0; border-top:5px solid #ffd94a; padding:16px; color:#14233b; box-shadow:8px 8px 0 #0b172b70; }
+app-scouting.scout-live.scout-live .substitution-heading { display:flex; justify-content:space-between; align-items:center; }
+app-scouting.scout-live.scout-live .substitution-heading small { color:#2453af; letter-spacing:.12em; font-size:10px; font-weight:900; }
+app-scouting.scout-live.scout-live .substitution-heading h2 { margin:4px 0; font-size:20px; }
+app-scouting.scout-live.scout-live .substitution-teams,app-scouting.scout-live.scout-live .substitution-actions { display:flex; gap:6px; margin-top:10px; }
+app-scouting.scout-live.scout-live .substitution-teams button,app-scouting.scout-live.scout-live .substitution-actions button { flex:1; padding:9px; border:1px solid #bdcbd5; color:#173451; background:white; font-weight:800; cursor:pointer; }
+app-scouting.scout-live.scout-live .substitution-teams button[aria-pressed='true'],app-scouting.scout-live.scout-live .substitution-actions button:last-child { background:#1859d1; border-color:#1859d1; color:white; }
+app-scouting.scout-live.scout-live .substitution-fields { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+app-scouting.scout-live.scout-live .substitution-fields > div > span { display:block; color:#4c6173; font-size:11px; font-weight:700; margin-bottom:4px; }
+app-scouting.scout-live.scout-live .substitution-dialog p { font-size:11px; margin:10px 0; }
+app-scouting.scout-live.scout-live .substitution-error { color:#a92c2c; font-weight:800; }
+app-scouting.scout-live.scout-live .tactical-boundary { stroke:#fffdf0; stroke-width:3; }
+app-scouting.scout-live.scout-live .tactical-attack-lines { stroke:#fffdf0; stroke-width:3; }
+app-scouting.scout-live.scout-live .tactical-net { fill:#183146; stroke:#fffdf0; stroke-width:1.5; }
+app-scouting.scout-live.scout-live .tactical-net-mesh { fill:none; stroke:#fffdf0; stroke-width:1; opacity:.9; }
+app-scouting.scout-live.scout-live .tactical-net-post { fill:#183146; stroke:#fffdf0; stroke-width:1; }
+app-scouting.scout-live.scout-live .quick-court .zone-selected { margin:3px 0 0; padding:4px 8px; font-size:.75rem; }
+app-scouting.scout-live.scout-live .point-actions { margin-top:5px; gap:8px; }
+app-scouting.scout-live.scout-live .point-actions button { min-height:42px; padding:5px; font-size:.85rem; }
+app-scouting.scout-live.scout-live .outside-actions { margin:4px 0; gap:5px; }
+app-scouting.scout-live.scout-live .outside-actions button { padding:5px 9px; font-size:.72rem; }
+app-scouting .court-tools { display:flex; align-items:center; gap:6px; }
+app-scouting .history-toggle { border:1px solid #ffffff66; border-radius:20px; padding:7px 12px; background:#ffffff1a; color:#fff8d6; font-weight:800; cursor:pointer; white-space:nowrap; }
+app-scouting .history-close { border:0; background:transparent; font-size:1.5rem; color:#344760; cursor:pointer; }
+app-scouting.scout-live.scout-live .quick-history { position:absolute; z-index:5; top:45px; right:12px; width:min(340px,calc(100% - 24px)); box-shadow:0 12px 35px #0b203a66; }
+app-scouting.scout-live.scout-live .quick-history .action-list { display:block; max-height:none; overflow:visible; }
+@media(max-width:600px){
+ app-scouting.scout-live.scout-live .quick-court { padding:8px; }
+ app-scouting.scout-live.scout-live .court-heading { flex-direction:row; }
+ app-scouting.scout-live.scout-live .court-heading small { font-size:.66rem; }
+ app-scouting.scout-live.scout-live .court-workspace { grid-template-columns:1fr 1fr; }
+ app-scouting.scout-live.scout-live .court-main { grid-column:1/-1; grid-row:1; width:min(100%,calc((100dvh - 430px) * 1.7857)); margin:0 auto; }
+ app-scouting.scout-live.scout-live .court-roster { grid-row:2; }
+ app-scouting.scout-live.scout-live .court-roster strong { display:none; }
+ app-scouting.scout-live.scout-live .court-roster div { gap:3px; }
+ app-scouting.scout-live.scout-live .court-roster button { min-width:28px; min-height:26px; font-size:.7rem; }
+ app-scouting.scout-live.scout-live .point-actions { grid-template-columns:1fr 1fr; }
+ app-scouting.scout-live.scout-live .point-actions span { display:none; }
+ app-scouting.scout-live.scout-live .tactical-target.fine text { font-size:12px; }
+ app-scouting.scout-live.scout-live .court-action-panel { left:4%; width:92%; padding:3px; gap:2px; }
+ app-scouting.scout-live.scout-live .court-action-panel.visitor-panel { left:4%; }
+ app-scouting.scout-live.scout-live .court-action-panel.editing-panel { left:0; top:0; width:100%; height:100%; }
+ app-scouting.scout-live.scout-live .editing-panel .court-panel-prompt { display:none; }
+ app-scouting.scout-live.scout-live .editing-panel .court-panel-heading small { display:none; }
+ app-scouting.scout-live.scout-live .editing-panel .court-note { display:flex; align-items:center; gap:4px; }
+ app-scouting.scout-live.scout-live .editing-panel .court-note input { min-width:0; height:24px; padding:2px 4px; }
+ app-scouting.scout-live.scout-live .court-choices { gap:3px; }
+ app-scouting.scout-live.scout-live .court-choices button { min-height:25px; padding:2px; font-size:.65rem; }
+ app-scouting.scout-live.scout-live .assessment > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+ app-scouting.scout-live.scout-live .assessment button { min-height:22px; font-size:.51rem; }
+}
+@media(max-height:560px){
+ app-scouting.scout-live.scout-live .court-workspace { grid-template-columns:minmax(48px,80px) minmax(270px,1fr) minmax(48px,80px); }
+ app-scouting.scout-live.scout-live .court-main { width:100%; }
+}
+
+
+
+@media (min-width:601px) and (min-height:561px) {
+ app-scouting.scout-live.scout-live .rally-console:has(.outside-actions) .court-workspace { grid-template-columns:minmax(48px,80px) minmax(0,calc((100dvh - 410px) * 1.7857)) minmax(48px,80px); }
+}
+@media (max-width:600px) and (min-height:561px) {
+ app-scouting.scout-live.scout-live .rally-console:has(.outside-actions) .court-main { width:min(100%,calc((100dvh - 490px) * 1.7857)); }
+}

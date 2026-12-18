@@ -9,6 +9,7 @@ import ar.edu.utn.frc.tup.lc.iii.exceptions.RecursoNoEncontradoException;
 import ar.edu.utn.frc.tup.lc.iii.repositories.EquipoRepository;
 import ar.edu.utn.frc.tup.lc.iii.repositories.JugadorRepository;
 import ar.edu.utn.frc.tup.lc.iii.services.JugadorService;
+import ar.edu.utn.frc.tup.lc.iii.services.UsuarioActual;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,10 +20,12 @@ public class JugadorServiceImpl implements JugadorService {
 
     private final EquipoRepository equipoRepository;
     private final JugadorRepository jugadorRepository;
+    private final UsuarioActual usuarioActual;
 
-    public JugadorServiceImpl(EquipoRepository equipoRepository, JugadorRepository jugadorRepository) {
+    public JugadorServiceImpl(EquipoRepository equipoRepository, JugadorRepository jugadorRepository, UsuarioActual usuarioActual) {
         this.equipoRepository = equipoRepository;
         this.jugadorRepository = jugadorRepository;
+        this.usuarioActual = usuarioActual;
     }
 
     @Override
@@ -73,7 +76,7 @@ public class JugadorServiceImpl implements JugadorService {
     }
 
     private Equipo buscarEquipo(Long equipoId) {
-        return equipoRepository.findById(equipoId)
+        return equipoRepository.findByIdAndPropietarioId(equipoId, usuarioActual.id())
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe el equipo solicitado."));
     }
 

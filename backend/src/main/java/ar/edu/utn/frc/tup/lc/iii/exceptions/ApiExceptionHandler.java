@@ -23,7 +23,11 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(ConflictoException.class)
     public ResponseEntity<ProblemDetail> handleConflict(ConflictoException exception) {
-        return problem(HttpStatus.CONFLICT, "Conflicto", exception.getMessage());
+        ResponseEntity<ProblemDetail> response = problem(HttpStatus.CONFLICT, "Conflicto", exception.getMessage());
+        if (exception.getCampo() != null) {
+            response.getBody().setProperty("errores", Map.of(exception.getCampo(), exception.getMessage()));
+        }
+        return response;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

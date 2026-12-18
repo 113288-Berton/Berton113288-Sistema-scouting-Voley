@@ -1,0 +1,31 @@
+<section class="scout-card" aria-labelledby="lectura-title">
+  <div class="card-heading"><div><p class="scout-eyebrow">ACCIONES ACTIVAS</p><h2 id="lectura-title">Lectura del partido</h2></div></div>
+  <p class="scout-help">Filtrá las intervenciones para ver en qué zonas se jugó. Cada casillero cuenta acciones en ese campo.</p>
+  <div class="filters">
+    <div class="choice-field"><span>Set de análisis</span><app-visual-choice label="Set de análisis" [value]="setId()" [options]="setOptions()" (valueChange)="setId.set($event)" /></div>
+    <div class="choice-field"><span>Equipo ejecutor</span><app-visual-choice label="Equipo ejecutor" [value]="teamId()" [options]="teamOptions()" (valueChange)="selectTeam($event)" /></div>
+    <div class="choice-field"><span>Jugador observado</span><app-visual-choice label="Jugador observado" [value]="playerId()" [options]="playerOptions()" (valueChange)="playerId.set($event)" /></div>
+    <div class="choice-field"><span>Rally</span><app-visual-choice label="Rally" [value]="rallyId()" [options]="rallyOptions()" (valueChange)="rallyId.set($event)" /></div>
+    <div class="choice-field"><span>Ubicación</span><div class="location-choice" role="group" aria-label="Ubicación">@for(loc of ['origen','destino'];track loc){<button type="button" [attr.aria-pressed]="location()===loc" (click)="location.set($any(loc))">{{loc==='origen'?'Origen':'Destino'}}</button>}</div></div>
+    <div class="choice-field"><span>Habilidad</span><app-visual-choice label="Habilidad" [value]="skillId()" [options]="skillOptions()" (valueChange)="skillId.set($event)" /></div>
+  </div>
+  <div class="review-court">@for(field of court; track field.side){
+    <section><h3>{{field.side === 'LOCAL' ? match().local.nombre : match().visitante.nombre}}</h3><div class="half-court" [class.tactical]="location()==='destino'">
+      @for(z of zonesFor(field.side); track z){@let count = distribution().counts.get(field.side + '-' + z) ?? 0;
+        <div [class.occupied]="count > 0"><span>{{z}}</span><strong>{{count}}</strong></div>}
+    </div></section>
+  }</div>
+  <div class="review-summary" aria-live="polite"><b>{{filtered().length}} acciones activas</b></div>
+  @if(distribution().outside){<p class="scout-help">{{distribution().outside}} destinos fuera de la cancha.</p>}
+  @if(distribution().unlocated){<p class="scout-help">{{distribution().unlocated}} sin ubicación precisa para esta cuadrícula (incluye registros anteriores). Están incluidas en el total.</p>}
+  <details><summary>Detalle de las jugadas</summary>
+    @for(a of details().slice(visibleDetailPage(), visibleDetailPage() + 1); track a.id){
+      <article class="entry"><strong>{{a.habilidad}}</strong>
+        <div>{{a.jugador || 'Sin jugador identificado'}} · {{a.equipo}}</div>
+        <small>Set {{setNumbers().get(a.setId)}} · {{a.zona || 'Sin zona registrada'}} @if(a.ladoCancha){· {{a.ladoCancha === 'LOCAL' ? match().local.nombre : match().visitante.nombre}}} · {{a.registradaEn | date:'HH:mm:ss'}}</small>
+        @if(a.observacion){<p>{{a.observacion}}</p>}
+      </article>
+    } @empty {<p class="scout-empty">Todavía no hay jugadas activas para estos filtros.</p>}
+    @if(details().length > 1){<div class="page-pagination"><button type="button" [disabled]="visibleDetailPage()===0" (click)="detailPage.set(visibleDetailPage()-1)">← Anterior</button><span>{{visibleDetailPage()+1}} / {{details().length}}</span><button type="button" [disabled]="visibleDetailPage()+1>=details().length" (click)="detailPage.set(visibleDetailPage()+1)">Siguiente →</button></div>}
+  </details>
+</section>

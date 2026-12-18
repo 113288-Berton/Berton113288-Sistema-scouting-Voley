@@ -7,6 +7,7 @@ import ar.edu.utn.frc.tup.lc.iii.exceptions.ConflictoException;
 import ar.edu.utn.frc.tup.lc.iii.exceptions.RecursoNoEncontradoException;
 import ar.edu.utn.frc.tup.lc.iii.repositories.EquipoRepository;
 import ar.edu.utn.frc.tup.lc.iii.services.EquipoService;
+import ar.edu.utn.frc.tup.lc.iii.services.UsuarioActual;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,15 +17,17 @@ import java.util.List;
 public class EquipoServiceImpl implements EquipoService {
 
     private final EquipoRepository equipoRepository;
+    private final UsuarioActual usuarioActual;
 
-    public EquipoServiceImpl(EquipoRepository equipoRepository) {
+    public EquipoServiceImpl(EquipoRepository equipoRepository, UsuarioActual usuarioActual) {
         this.equipoRepository = equipoRepository;
+        this.usuarioActual = usuarioActual;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<EquipoResponseDto> listar() {
-        return equipoRepository.findAllByOrderByNombreAsc().stream()
+        return equipoRepository.findAllByPropietarioIdOrderByNombreAsc(usuarioActual.id()).stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -39,12 +42,13 @@ public class EquipoServiceImpl implements EquipoService {
     @Transactional
     public EquipoResponseDto crear(EquipoRequestDto request) {
         String nombre = normalizarNombre(request.nombre());
-        equipoRepository.findByNombreIgnoreCase(nombre).ifPresent(equipo -> {
+        equipoRepository.findByNombreIgnoreCaseAndPropietarioId(nombre, usuarioActual.id()).ifPresent(equipo -> {
             throw new ConflictoException("Ya existe un equipo con ese nombre.");
         });
 
         Equipo equipo = new Equipo();
         equipo.setNombre(nombre);
+        equipo.setPropietario(usuarioActual.get());
         return toResponse(equipoRepository.save(equipo));
     }
 
@@ -54,7 +58,7 @@ public class EquipoServiceImpl implements EquipoService {
         Equipo equipo = buscarEquipo(id);
         String nombre = normalizarNombre(request.nombre());
 
-        if (equipoRepository.existsByNombreIgnoreCaseAndIdNot(nombre, id)) {
+        if (equipoRepository.existsByNombreIgnoreCaseAndPropietarioIdAndIdNot(nombre, usuarioActual.id(), id)) {
             throw new ConflictoException("Ya existe otro equipo con ese nombre.");
         }
 
@@ -70,7 +74,7 @@ public class EquipoServiceImpl implements EquipoService {
     }
 
     private Equipo buscarEquipo(Long id) {
-        return equipoRepository.findById(id)
+        return equipoRepository.findByIdAndPropietarioId(id, usuarioActual.id())
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe el equipo solicitado."));
     }
 

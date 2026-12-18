@@ -95,6 +95,6 @@ erDiagram
 - Un jugador pertenece a un equipo y la combinación equipo/número de camiseta es única.
 - Un partido guarda dos equipos con roles local y visitante; sus sets guardan el tanteador propio de cada parcial.
 - Una rotación pertenece a un set y a un equipo. Cada asignación de cancha se guarda en `posiciones_rotacion`, con posiciones 1 a 6 y sin repetir jugador ni posición en la misma rotación. La rotación inicial también puede identificar al líbero elegido aunque no ocupe uno de esos seis lugares.
-- Una acción pertenece a un set, equipo, habilidad y evaluación. El jugador puede quedar sin asignar cuando el analista registra una acción colectiva o no identifica al participante; la zona también es opcional.
-- `Habilidad`, `Evaluacion` y `ZonaCancha` son catálogos editables por datos. No se precargan valores arbitrarios: la escala de evaluación y la división táctica de zonas deben definirse con los entrenadores/analistas.
+- Una acción pertenece a un set, equipo, habilidad y evaluación. El esquema admite registros históricos sin jugador o zona. La API de scouting exige ambos datos para las altas y correcciones.
+- `Habilidad`, `Evaluacion` y `ZonaCancha` son catálogos editables por datos. Se inicializan las seis habilidades y seis zonas por campo. Las tres evaluaciones de prueba siguen pendientes de validación con el cuerpo técnico.
 - Hibernate crea/actualiza las tablas automáticamente para el entorno de desarrollo. Cuando el esquema se estabilice, conviene pasar a migraciones versionadas antes de desplegar a producción.

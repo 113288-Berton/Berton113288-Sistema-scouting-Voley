@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" fill="none">
+  <title>Armado</title>
+  <desc>Pelota de vóley amarilla y azul sobre una cancha coral en perspectiva. Un arco de puntos marca el recorrido del saque.</desc>
+  <defs>
+    <linearGradient id="sky" x2=".9" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#2533ae"/><stop offset=".6" stop-color="#2449ca"/><stop offset="1" stop-color="#3172d7"/>
+    </linearGradient>
+    <pattern id="field-grid" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .23 -.68 .51 0 190)">
+      <path d="M36 0H0v36" stroke="#c4dfff" stroke-opacity=".23" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".9" fill="#101c60"/>
+    </pattern>
+    <pattern id="mesh" width="13" height="10" patternUnits="userSpaceOnUse" patternTransform="matrix(1 -.75 0 1 0 0)">
+      <path d="M13 0H0v10" stroke="#e4f4ff" stroke-width="1.2"/>
+    </pattern>
+    <radialGradient id="shade" cx=".31" cy=".23" r=".84">
+      <stop offset=".32" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#654527" stop-opacity="0"/>
+      <stop offset="1" stop-color="#302340" stop-opacity=".47"/>
+    </radialGradient>
+    <clipPath id="ball-mask"><circle r="105"/></clipPath>
+    <path id="panel" d="M-7 10C-33-16-44-64-17-104A105 105 0 0 1 99 35C65 29 30 14-7 10Z"/>
+    <path id="seam" d="M-18-103C-44-64-33-16-7 10M14-104C-13-70-17-35-4-8M50-94C22-68 8-47 5-24"/>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .spin { animation: turn 1.55s cubic-bezier(.18,.65,.24,1) both; }
+      .arc { animation: reveal 1.45s ease-out both; }
+      @keyframes turn { from { transform: rotate(-44deg); } to { transform: rotate(0); } }
+      @keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+    }
+  </style>
+
+  <rect width="720" height="520" fill="url(#sky)"/>
+  <rect width="720" height="520" fill="url(#field-grid)"/>
+  <g stroke="#9cb6ff" opacity=".29">
+    <circle cx="465" cy="152" r="156" stroke-dasharray="2 8"/>
+    <path d="M356 23a170 170 0 0 1 273 125m-5 48a168 168 0 0 1-21 47"/>
+    <path d="M455 22v12m-6-6h12m155 125h12m-6-6v12M84 64h16m-8-8v16M60 456h16m-8-8v16" stroke-width="2"/>
+  </g>
+  <!-- Court, projected from a 2:1 rectangle. -->
+  <g transform="matrix(.82 .19 -.55 .41 190 231)">
+    <rect x="9" y="25" width="620" height="310" fill="#111e77" opacity=".55"/>
+    <rect width="620" height="310" fill="#f28166" stroke="#18275f" stroke-width="5"/>
+    <rect x="8" y="8" width="604" height="294" stroke="#fff5d9" stroke-width="4"/>
+    <path d="M210 8v294m100-294v294M410 8v294" stroke="#fff5d9" stroke-width="4"/>
+    <rect x="411" y="9" width="200" height="293" fill="url(#grain)" opacity=".13"/>
+
+  </g>
+  <path d="M451 288v-66M269 426v-66" stroke="#182367" stroke-width="7" stroke-linecap="round"/>
+  <path d="M269 366l182-137v36L269 402z" fill="#263f8e" fill-opacity=".5"/>
+  <path d="M269 366l182-137v36L269 402z" fill="url(#mesh)"/>
+  <path d="M269 366l182-137" stroke="#f7f3cc" stroke-width="5"/>
+  <path d="M269 402l182-137" stroke="#d6e7ed" stroke-width="2"/>
+  <path d="M269 426v-58" stroke="#ffe456" stroke-width="4" stroke-linecap="round"/>
+
+  <defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M1 1L11 6L1 11Z" fill="#ffdf4d"/></marker></defs>
+  <g class="arc">
+    <path d="M130 325 Q225 250 315 315 Q355 120 390 245" stroke="#14265e" stroke-width="9" stroke-linecap="round" opacity=".42"/>
+    <path d="M130 325 Q225 250 315 315 Q355 120 390 245" stroke="#ffdf4d" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 9" marker-end="url(#arrow)"/>
+    <g transform="translate(130 325)"><circle r="12" fill="#ffdf4d" stroke="#1a2861" stroke-width="3"/><path d="M-10 -2Q0 1 0 11M-6 -10Q1 -2 10 -5M-10 4Q-4 -3 2 -5" fill="none" stroke="#3046a5" stroke-width="2"/></g>
+    <circle cx="390" cy="245" r="18" fill="none" stroke="#fff" stroke-width="3"/>
+    <circle cx="390" cy="245" r="27" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="3 6"/>
+    <g transform="translate(130,287)">
+      <rect x="-45" y="-21" width="90" height="25" rx="6" fill="#172861"/>
+      <text text-anchor="middle" y="-4" font-family="Arial,sans-serif" font-weight="700" font-size="12" fill="#fff">RECEPCIÓN</text>
+    </g>
+    <g transform="translate(390,265)">
+      <rect x="-52" y="-21" width="104" height="25" rx="6" fill="#172861"/>
+      <text text-anchor="middle" y="-4" font-family="Arial,sans-serif" font-weight="700" font-size="12" fill="#ffdf4d">ARMADO</text>
+    </g>
+  </g>
+</svg>

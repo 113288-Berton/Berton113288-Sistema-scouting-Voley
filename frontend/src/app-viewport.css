@@ -1,0 +1,152 @@
+/* La portada no utiliza app-frame: estos ajustes solo afectan la aplicación. */
+.app-frame .page-pagination { display:flex; flex:none; justify-content:center; align-items:center; gap:14px; padding:8px 4px; color:var(--muted,#64748b); font-size:.75rem; }
+.app-frame .page-pagination button { border:1px solid var(--line,#dce4ef); border-radius:8px; padding:6px 10px; background:var(--panel-tint,#fff); color:var(--accent,#1859d1); font-weight:750; cursor:pointer; }
+.app-frame .page-pagination button:disabled { opacity:.4; cursor:default; }
+.app-frame .mobile-switch { display:none; }
+.app-frame .profile-tabs { display:flex; gap:6px; }
+.app-frame .profile-tabs button { flex:1; border:1px solid var(--line); border-radius:8px; padding:8px; background:var(--soft); color:var(--ink); cursor:pointer; }
+.app-frame .profile-tabs button[aria-pressed="true"] { background:var(--accent); color:white; }
+@media (max-width:760px) and (min-height:600px) {
+  app-auth-screen .auth-shell.auth-shell { min-height:100dvh; height:100dvh; grid-template-rows:auto 1fr; }
+  app-auth-screen .auth-art.auth-art { min-height:0; padding:12px 20px; }
+  app-auth-screen .auth-copy, app-auth-screen .auth-ball { display:none; }
+  app-auth-screen .auth-form-wrap.auth-form-wrap { padding:10px 15px; min-height:0; }
+  app-auth-screen .auth-card.auth-card { gap:8px; padding:18px; }
+  app-auth-screen .auth-card input { padding:9px; }
+  app-auth-screen .auth-submit.auth-submit { padding:10px; }
+}
+.app-frame.scouting-view:has(app-scouting.scout-review) .topbar { display:none; }
+.app-frame.scouting-view:has(app-scouting.scout-review) .page-content { padding:4px 16px 8px; }
+.app-frame.scouting-view:has(app-scouting.scout-review) .scouting-exit { padding:2px 0 4px; font-size:.75rem; }
+app-scouting.scout-review.scout-review .scouting-heading { display:none; }
+app-scouting.scout-review.scout-review .match-console-header { padding:7px 14px; }
+app-scouting.scout-review.scout-review .console-team b { font-size:clamp(1.8rem,4vh,2.5rem); }
+app-scouting.scout-review.scout-review .console-center { gap:2px; }
+app-scouting.scout-review.scout-review .scout-modes { margin:4px 0; }
+app-scouting.scout-review.scout-review .scout-modes button { padding:6px 12px; font-size:.8rem; }
+app-scouting-review .scout-card.scout-card { padding:10px 14px; }
+app-scouting-review .filters.filters { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0; }
+app-scouting-review .filters label { gap:3px; }
+app-scouting-review .filters select { padding:6px; }
+app-scouting-review .review-court h3 { padding:3px; font-size:.8rem; }
+app-scouting-review .half-court div { padding:4px; }
+app-scouting-review .half-court strong { font-size:1rem; }
+app-scouting-review .half-court.half-court.half-court div { padding:4px; }
+app-scouting-review .half-court.half-court.half-court strong { font-size:1rem; }
+app-scouting-review .half-court.half-court.half-court span { font-size:.7rem; }
+app-scouting-review .review-summary { margin:6px 0; }
+app-scouting-review .scout-card.scout-card { position:relative; }
+app-scouting-review details[open] { position:absolute; z-index:4; right:10px; bottom:10px; width:min(360px,calc(100% - 20px)); padding:10px; box-sizing:border-box; background:var(--surface,#fff); border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 35px #0b203a44; }
+app-scouting-review details .entry { padding:6px; margin:4px 0; }
+app-scouting-review details .entry p { margin:3px 0; }
+app-scouting-review details .page-pagination { display:flex; justify-content:center; align-items:center; gap:8px; padding:4px; }
+@media (min-width:651px) and (min-height:561px) {
+  .app-frame.app-frame { height:100dvh; min-height:0; overflow:hidden; }
+  .app-frame.app-frame .sidebar { height:100dvh; box-sizing:border-box; overflow:hidden; }
+  .app-frame.app-frame .main-area { height:100dvh; display:flex; flex-direction:column; min-height:0; }
+  .app-frame.app-frame .topbar { flex:none; height:54px; }
+  .app-frame.app-frame .page-content { position:relative; box-sizing:border-box; flex:1; min-height:0; width:100%; display:flex; flex-direction:column; overflow:hidden; padding:14px 24px 16px; }
+  .app-frame.app-frame .page-heading { flex:none; margin-bottom:12px; }
+  .app-frame.app-frame .page-heading h1 { font-size:26px; }
+  .app-frame.app-frame .management-grid { flex:1; min-height:0; align-items:stretch; }
+  .app-frame.app-frame .team-panel,.app-frame.app-frame .roster-panel { min-height:0; display:flex; flex-direction:column; }
+  .app-frame.app-frame .team-list,.app-frame.app-frame .roster-list { min-height:0; flex:1; overflow:hidden; }
+  .app-frame.app-frame .match-list { flex:1; min-height:0; overflow:hidden; align-content:start; }
+  .app-frame.app-frame .match-card { padding:12px 18px; }
+  .app-frame.app-frame .welcome { flex:none; min-height:130px; padding:20px 32px; }
+  .app-frame.app-frame .welcome h1 { font-size:clamp(25px,3vw,38px); }
+  .app-frame.app-frame .section-title { flex:none; margin:14px 0 9px; }
+  .app-frame.app-frame .quick-card { padding:12px; }
+  .app-frame.app-frame .page-content:has(.welcome) > .panel { flex:1; min-height:0; overflow:hidden; }
+  .app-frame.app-frame .setup-layout { flex:1; min-height:0; overflow:hidden; align-items:start; }
+  .app-frame.app-frame .setup-section { padding:12px 16px; }
+  .app-frame.app-frame .step-title { margin-bottom:8px; }
+  .app-frame.app-frame .setup-actions { position:sticky; bottom:0; background:var(--page-bg); padding:6px 0; }
+  .app-frame.app-frame.scouting-view .page-content { overflow:hidden; }
+  .app-frame.app-frame.scouting-view .page-content:has(app-scouting.scout-live) { overflow:hidden; }
+  .app-frame.app-frame.live-view .page-content { padding:6px 16px 10px; }
+  .app-frame.app-frame.live-view .match-toolbar { margin-bottom:4px; }
+  .app-frame.app-frame.live-view .scoreboard { flex:none; padding:8px 14px; margin-bottom:6px; }
+  .app-frame.app-frame.live-view .scoreboard-points { font-size:42px; }
+  .app-frame.app-frame.live-view app-match-court { flex:none; }
+  .app-frame.app-frame.live-view .match-history { flex:none; margin-top:5px; }
+  .app-frame.app-frame.live-view .match-history summary { padding:7px 0; }
+  .app-frame.app-frame.live-view .match-history[open] { position:absolute; z-index:5; bottom:10px; right:16px; width:min(420px,calc(100% - 32px)); box-sizing:border-box; background:var(--surface,#fff); box-shadow:0 12px 35px #0b203a44; }
+  .app-frame.app-frame.live-view app-match-court .arena-header { padding:7px 16px 4px; }
+  .app-frame.app-frame.live-view app-match-court .arena-header h2 { font-size:16px; }
+  .app-frame.app-frame.live-view app-match-court .team-ribbon { padding:0 16px 5px; }
+  .app-frame.app-frame.live-view app-match-court .court-stage { padding:4px 10px; }
+  .app-frame.app-frame.live-view app-match-court .arena-svg { max-height:max(150px,calc(100dvh - 420px)); }
+  .app-frame.app-frame.live-view app-match-court .arena-footer { min-height:40px; padding:5px 16px; }
+}
+@media (max-width:650px) {
+  .app-frame.app-frame .page-content { padding:10px 10px 20px; }
+  .app-frame.app-frame .page-heading { margin-bottom:10px; }
+  .app-frame.app-frame .mobile-navigation { margin-bottom:8px; }
+  .app-frame.app-frame .match-list { max-height:calc(100dvh - 195px); overflow:auto; }
+  .app-frame.app-frame .team-list,.app-frame.app-frame .roster-list { max-height:30dvh; overflow:auto; }
+  .app-frame .mobile-switch { display:flex; gap:6px; margin:0 0 8px; }
+  .app-frame .mobile-switch button { flex:1; border:1px solid var(--line); border-radius:8px; padding:7px; background:var(--panel-tint); color:var(--ink); font-weight:700; }
+  .app-frame .mobile-switch button[aria-pressed="true"] { color:#fff; background:var(--accent); }
+  .app-frame .management-grid[data-mobile-view="equipos"] .roster-panel,.app-frame .management-grid[data-mobile-view="plantel"] .team-panel { display:none; }
+  .app-frame .lineup-columns[data-mobile-side="local"] .lineup-side:nth-child(2),.app-frame .lineup-columns[data-mobile-side="visitante"] .lineup-side:first-child { display:none; }
+  .app-frame .lineup-switch { margin:3px 0 8px; }
+  .app-frame.app-frame .setup-section .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .app-frame.app-frame .setup-section .form-grid select,.app-frame.app-frame .setup-section .form-grid input { min-width:0; padding:8px 6px; }
+  .app-frame.app-frame .setup-section .mode-choice > div { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .app-frame.app-frame .setup-section .mode-choice button { padding:8px; }
+  .app-frame.app-frame .setup-section .mode-choice button small { font-size:9px; }
+  app-scouting .match-picker-grid.match-picker-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  app-scouting .match-option.match-option { min-width:0; padding:9px; gap:8px; }
+  app-scouting .match-option-top { flex-wrap:wrap; gap:3px; }
+  app-scouting .match-option-teams { display:grid; gap:2px; font-size:.8rem; }
+  app-scouting .match-option-bottom { padding-top:4px; font-size:.7rem; }
+  app-scouting-review .filters.filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  app-scouting-review .scout-help { font-size:.7rem; margin:4px 0; }
+  app-scouting-review .scout-card.scout-card { padding:8px; }
+  app-scouting-review .half-court div { padding:2px; }
+  app-scouting-review .half-court.half-court.half-court div { padding:2px; }
+  app-scouting-review .half-court span { font-size:.65rem; }
+  app-scouting-review .half-court strong { font-size:.85rem; }
+  app-scouting-review .card-heading h2 { font-size:1rem; }
+  .app-frame.app-frame.live-view .page-content { padding:6px 10px 10px; }
+  .app-frame.app-frame.live-view .mobile-navigation { margin-bottom:4px; }
+  .app-frame.app-frame.live-view .match-toolbar { margin-bottom:4px; gap:8px; }
+  .app-frame.app-frame.live-view .scoreboard { padding:7px 10px; margin-bottom:6px; }
+  .app-frame.app-frame.live-view .scoreboard-team { grid-template-columns:1fr auto; gap:3px; }
+  .app-frame.app-frame.live-view .scoreboard-identity h1 { min-height:0; margin:2px 0; }
+  .app-frame.app-frame.live-view .scoreboard-points { font-size:32px; }
+  .app-frame.app-frame.live-view .rally-actions { grid-column:1/-1; }
+  .app-frame.app-frame.live-view .rally-actions button { padding:7px; }
+  .app-frame.app-frame.live-view app-match-court .arena-header { padding:8px 12px 4px; }
+  .app-frame.app-frame.live-view app-match-court .arena-header h2 { font-size:15px; }
+  .app-frame.app-frame.live-view app-match-court .team-ribbon { padding:0 12px 5px; }
+  .app-frame.app-frame.live-view app-match-court .court-stage { padding:4px; }
+  .app-frame.app-frame.live-view app-match-court .arena-svg { height:min(35dvh,290px); width:auto; max-width:100%; margin:auto; }
+  .app-frame.app-frame.live-view app-match-court .arena-footer { min-height:40px; padding:5px 10px; }
+  .app-frame.app-frame.live-view .match-history { margin-top:5px; }
+  .app-frame.app-frame.live-view .match-history summary { padding:7px 0; }
+}
+@media (max-width:650px) and (min-height:600px) {
+  .app-frame.app-frame { height:100dvh; min-height:0; overflow:hidden; }
+  .app-frame.app-frame .main-area { height:100dvh; display:flex; flex-direction:column; min-height:0; }
+  .app-frame.app-frame .topbar { flex:none; height:54px; }
+  .app-frame.app-frame .page-content { position:relative; flex:1; min-height:0; width:100%; box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden; }
+  .app-frame.app-frame .management-grid { flex:1; min-height:0; }
+  .app-frame.app-frame .team-panel,.app-frame.app-frame .roster-panel { min-height:0; display:flex; flex-direction:column; }
+  .app-frame.app-frame .management-grid[data-mobile-view="equipos"] .roster-panel,.app-frame.app-frame .management-grid[data-mobile-view="plantel"] .team-panel { display:none; }
+  .app-frame.app-frame .team-list,.app-frame.app-frame .roster-list { max-height:none; min-height:0; flex:1; overflow:hidden; }
+  .app-frame.app-frame .match-list { flex:1; min-height:0; max-height:none; overflow:hidden; }
+  .app-frame.app-frame .welcome { flex:none; min-height:120px; padding:16px; }
+  .app-frame.app-frame .welcome h1 { font-size:25px; margin:4px 0; }
+  .app-frame.app-frame .section-title { flex:none; margin:10px 0 6px; }
+  .app-frame.app-frame .quick-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .app-frame.app-frame .quick-card { padding:8px; display:flex; gap:4px; }
+  .app-frame.app-frame .quick-card b { font-size:10px; }
+  .app-frame.app-frame .quick-card small,.app-frame.app-frame .card-arrow { display:none; }
+  .app-frame.app-frame .page-content:has(.welcome) > .panel { flex:1; min-height:0; overflow:hidden; }
+  .app-frame.app-frame .setup-layout { flex:1; min-height:0; overflow:hidden; }
+  .app-frame.app-frame.live-view .match-history[open] { position:absolute; z-index:5; bottom:10px; right:10px; width:calc(100% - 20px); box-sizing:border-box; background:var(--surface,#fff); box-shadow:0 12px 35px #0b203a44; }
+  .app-frame.app-frame .setup-section { padding:10px; }
+  .app-frame.app-frame .setup-actions { position:sticky; bottom:0; background:var(--page-bg); padding:5px 0; }
+}

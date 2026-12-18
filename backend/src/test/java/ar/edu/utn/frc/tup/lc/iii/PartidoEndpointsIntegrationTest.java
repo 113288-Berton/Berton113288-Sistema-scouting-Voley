@@ -1,7 +1,13 @@
 package ar.edu.utn.frc.tup.lc.iii;
 
 import ar.edu.utn.frc.tup.lc.iii.repositories.EquipoRepository;
+import ar.edu.utn.frc.tup.lc.iii.entities.Usuario;
+import ar.edu.utn.frc.tup.lc.iii.repositories.UsuarioRepository;
+import ar.edu.utn.frc.tup.lc.iii.services.UsuarioActual;
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import ar.edu.utn.frc.tup.lc.iii.repositories.JugadorRepository;
+import ar.edu.utn.frc.tup.lc.iii.repositories.SustitucionRepository;
 import ar.edu.utn.frc.tup.lc.iii.repositories.PartidoRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -48,7 +54,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @EnableTransactionManagement
 @ImportAutoConfiguration({DataSourceAutoConfiguration.class, HibernateJpaAutoConfiguration.class,
         JacksonAutoConfiguration.class, WebMvcAutoConfiguration.class})
-@Import({EquipoController.class, JugadorController.class, PartidoController.class, PuntajeController.class,
+@WithMockUser(username = "planillero@example.local")
+@Import({UsuarioActual.class, EquipoController.class, JugadorController.class, PartidoController.class, PuntajeController.class,
         ApiExceptionHandler.class, EquipoServiceImpl.class, JugadorServiceImpl.class, PartidoService.class})
 class PartidoEndpointsIntegrationTest {
     @Autowired MockMvc http;
@@ -56,11 +63,62 @@ class PartidoEndpointsIntegrationTest {
     @Autowired PartidoRepository partidos;
     @Autowired JugadorRepository jugadores;
     @Autowired EquipoRepository equipos;
+    @Autowired SustitucionRepository sustituciones;
+
+    @Autowired UsuarioRepository usuarios;
 
     @BeforeEach void limpiar() {
+        sustituciones.deleteAll();
         partidos.deleteAll();
         jugadores.deleteAll();
         equipos.deleteAll();
+        usuarios.deleteAll();
+        Usuario usuario = new Usuario();
+        usuario.setNombre("Planillero");
+        usuario.setEmail("planillero@example.local");
+        usuario.setPasswordHash("test");
+        usuarios.save(usuario);
+    }
+
+    @Test void cambiosPersistenAlRecalcularYRespetanLaPareja() throws Exception {
+        Fixture f=fixture("AUTOMATICO");
+        long suplente=request("POST","/api/equipos/"+f.local+"/jugadores",Map.of("nombre","Suplente","numeroCamiseta",8,"posicion","PUNTA"),201).get("id").asLong();
+        JsonNode state=request("POST","/api/partidos/"+f.partido+"/iniciar",null,200);
+        long set=state.at("/sets/0/id").asLong(), titular=playerAt(state,f.local,2);
+        String url="/api/sets/"+set+"/sustituciones";
+        state=request("POST",url,Map.of("equipoId",f.local,"saleId",titular,"entraId",suplente),200);
+        assertEquals("EN_CURSO",state.get("estado").asText());
+        assertEquals(suplente,playerAt(state,f.local,2));
+        state=request("POST","/api/sets/"+set+"/rallies",Map.of("equipoGanadorId",f.visitante),200);
+        assertEquals(suplente,playerAt(state,f.local,2));
+        long punto=state.at("/sets/0/puntos/0/id").asLong();
+        state=request("PUT","/api/sets/"+set+"/puntos/"+punto,Map.of("equipoAnotadorId",f.local,"motivo","Corrección de prueba"),200);
+        assertEquals(suplente,playerAt(state,f.local,2));
+        request("POST",url,Map.of("equipoId",f.local,"saleId",suplente,"entraId",f.localLibero),409);
+        state=request("POST",url,Map.of("equipoId",f.local,"saleId",suplente,"entraId",titular),200);
+        assertEquals(titular,playerAt(state,f.local,2));
+        request("POST",url,Map.of("equipoId",f.local,"saleId",titular,"entraId",suplente),409);
+    }
+
+    @Test void scoutingCierraRallyUnaSolaVezYValidaGanador() throws Exception {
+        Fixture f=fixture("MANUAL");
+        JsonNode started=request("POST","/api/partidos/"+f.partido+"/iniciar",null,200);
+        long set=started.at("/sets/0/id").asLong();
+        assertEquals(f.local,started.at("/sets/0/equipoAlSaqueId").asLong());
+        String key=UUID.randomUUID().toString();
+        String endpoint="/api/sets/"+set+"/scouting/rallies/"+key+"/cerrar";
+        JsonNode result=request("POST",endpoint,Map.of("equipoGanadorId",f.visitante),200);
+        assertEquals(1,result.at("/sets/0/puntosVisitante").asInt());
+        assertEquals(f.visitante,result.at("/sets/0/equipoAlSaqueId").asLong());
+        result=request("POST",endpoint,Map.of("equipoGanadorId",f.visitante),200);
+        assertEquals(1,result.at("/sets/0/puntosVisitante").asInt());
+        request("POST",endpoint,Map.of("equipoGanadorId",f.local),409);
+        String next="/api/sets/"+set+"/scouting/rallies/"+UUID.randomUUID()+"/cerrar";
+        result=request("POST",next,Map.of("equipoGanadorId",f.visitante),200);
+        assertEquals(f.visitante,result.at("/sets/0/equipoAlSaqueId").asLong());
+        next="/api/sets/"+set+"/scouting/rallies/"+UUID.randomUUID()+"/cerrar";
+        result=request("POST",next,Map.of("equipoGanadorId",f.local),200);
+        assertEquals(f.local,result.at("/sets/0/equipoAlSaqueId").asLong());
     }
 
     @Test void modoManualPermiteSumarYRestarYRechazaRallyAutomatico() throws Exception {
@@ -236,6 +294,7 @@ class PartidoEndpointsIntegrationTest {
     }
     private JsonNode request(String method,String path,Object body,int expected) throws Exception {
         var builder=switch(method){case "POST"->post(path);case "PUT"->put(path);default->get(path);};
+        builder.with(csrf());
         var result=http.perform(body==null?builder:builder.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(body)))
                 .andExpect(status().is(expected)).andReturn();
         if(result.getResponse().getContentAsByteArray().length==0)return json.createObjectNode();

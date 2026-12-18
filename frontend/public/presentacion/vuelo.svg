@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" fill="none">
+  <title>Vuelo sobre la red</title>
+  <desc>Pelota de vóley amarilla y azul sobre una cancha coral en perspectiva. Un arco de puntos marca el recorrido del saque.</desc>
+  <defs>
+    <linearGradient id="sky" x2=".9" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#2533ae"/><stop offset=".6" stop-color="#2449ca"/><stop offset="1" stop-color="#3172d7"/>
+    </linearGradient>
+    <pattern id="field-grid" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .23 -.68 .51 0 190)">
+      <path d="M36 0H0v36" stroke="#c4dfff" stroke-opacity=".23" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".9" fill="#101c60"/>
+    </pattern>
+    <pattern id="mesh" width="13" height="10" patternUnits="userSpaceOnUse" patternTransform="matrix(1 -.75 0 1 0 0)">
+      <path d="M13 0H0v10" stroke="#e4f4ff" stroke-width="1.2"/>
+    </pattern>
+    <radialGradient id="shade" cx=".31" cy=".23" r=".84">
+      <stop offset=".32" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#654527" stop-opacity="0"/>
+      <stop offset="1" stop-color="#302340" stop-opacity=".47"/>
+    </radialGradient>
+    <clipPath id="ball-mask"><circle r="105"/></clipPath>
+    <path id="panel" d="M-7 10C-33-16-44-64-17-104A105 105 0 0 1 99 35C65 29 30 14-7 10Z"/>
+    <path id="seam" d="M-18-103C-44-64-33-16-7 10M14-104C-13-70-17-35-4-8M50-94C22-68 8-47 5-24"/>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .spin { animation: turn 1.55s cubic-bezier(.18,.65,.24,1) both; }
+      .arc { animation: reveal 1.45s ease-out both; }
+      @keyframes turn { from { transform: rotate(-44deg); } to { transform: rotate(0); } }
+      @keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+    }
+  </style>
+
+  <rect width="720" height="520" fill="url(#sky)"/>
+  <rect width="720" height="520" fill="url(#field-grid)"/>
+  <g stroke="#9cb6ff" opacity=".29">
+    <circle cx="465" cy="152" r="156" stroke-dasharray="2 8"/>
+    <path d="M356 23a170 170 0 0 1 273 125m-5 48a168 168 0 0 1-21 47"/>
+    <path d="M455 22v12m-6-6h12m155 125h12m-6-6v12M84 64h16m-8-8v16M60 456h16m-8-8v16" stroke-width="2"/>
+  </g>
+  <!-- Court, projected from a 2:1 rectangle. -->
+  <g transform="matrix(.82 .19 -.55 .41 190 231)">
+    <rect x="9" y="25" width="620" height="310" fill="#111e77" opacity=".55"/>
+    <rect width="620" height="310" fill="#f28166" stroke="#18275f" stroke-width="5"/>
+    <rect x="8" y="8" width="604" height="294" stroke="#fff5d9" stroke-width="4"/>
+    <path d="M210 8v294m100-294v294M410 8v294" stroke="#fff5d9" stroke-width="4"/>
+    <rect x="411" y="9" width="200" height="293" fill="url(#grain)" opacity=".13"/>
+    <g stroke="#fff9d9" stroke-width="3">
+      <ellipse cx="497" cy="167" rx="54" ry="48" stroke-dasharray="5 9"/>
+      <ellipse cx="497" cy="167" rx="23" ry="20"/><path d="M489 167h16m-8-8v16"/>
+    </g>
+  </g>
+  <path d="M451 288v-66M269 426v-66" stroke="#182367" stroke-width="7" stroke-linecap="round"/>
+  <path d="M269 366l182-137v36L269 402z" fill="#263f8e" fill-opacity=".5"/>
+  <path d="M269 366l182-137v36L269 402z" fill="url(#mesh)"/>
+  <path d="M269 366l182-137" stroke="#f7f3cc" stroke-width="5"/>
+  <path d="M269 402l182-137" stroke="#d6e7ed" stroke-width="2"/>
+  <path d="M269 426v-58" stroke="#ffe456" stroke-width="4" stroke-linecap="round"/>
+  <!-- Dashed flight path and the mark where the ball lands. -->
+  <g class="arc" stroke-linecap="round">
+    <path d="M77 300C166 93 317 49 464 150Q529 213 506 391" stroke="#fff1b0" stroke-width="3" stroke-dasharray="4 10"/>
+    <path d="M502 383l4 9 7-8" stroke="#fff1b0" stroke-width="3"/>
+    <path d="M213 113q39-24 89-33m-60 18q30-17 59-21" stroke="#abb8ff" stroke-width="3"/>
+    <circle cx="78" cy="299" r="7" fill="#ffe456" stroke="#14256b" stroke-width="2"/>
+  </g>
+  <g transform="translate(456 145) rotate(14)">
+    <circle cx="8" cy="10" r="105" fill="#10246f" opacity=".55"/>
+    <g class="spin">
+      <circle r="105" fill="#ffe44d"/>
+      <g clip-path="url(#ball-mask)">
+        <use href="#panel" fill="#fff194"/>
+        <use href="#panel" transform="rotate(120)" fill="#f8bc37"/>
+        <use href="#panel" transform="rotate(240)" fill="#ffda4a"/>
+        <g fill="#314abc">
+          <path d="M14-104C-13-70-17-35-4-8C-4-44 24-79 50-94Z"/>
+          <path d="M14-104C-13-70-17-35-4-8C-4-44 24-79 50-94Z" transform="rotate(120)"/>
+          <path d="M14-104C-13-70-17-35-4-8C-4-44 24-79 50-94Z" transform="rotate(240)"/>
+        </g>
+        <g stroke="#433642" stroke-width="1.5" stroke-linecap="round" fill="none">
+          <use href="#seam"/><use href="#seam" transform="rotate(120)"/><use href="#seam" transform="rotate(240)"/>
+        </g>
+        <path d="M-99 50C-20 114 62 48 85-37C117 41 74 105-2 110Z" fill="url(#grain)" opacity=".27"/>
+      </g>
+      <circle r="104" fill="url(#shade)" stroke="#172764" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

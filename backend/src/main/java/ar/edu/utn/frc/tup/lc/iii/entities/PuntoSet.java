@@ -22,6 +22,9 @@ public class PuntoSet {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "rally_clave", length = 36, unique = true)
+    private String rallyClave;
+
     @NotNull
     @Min(1)
     @Column(nullable = false)

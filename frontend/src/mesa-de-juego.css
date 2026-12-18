@@ -1,0 +1,76 @@
+/* Mesa de juego: identidad editorial para las vistas de trabajo. */
+.app-frame.app-frame { --ink:#14233b; --muted:#5e6d7c; --line:#cbd4d3; color:var(--ink); }
+.app-frame.app-frame .sidebar { background:#14233b; color:#f8f4e9; border:0; }
+.app-frame.app-frame .brand { color:#fff9e9; letter-spacing:-.04em; }
+.app-frame.app-frame .brand-light { color:var(--accent2); }
+.app-frame.app-frame .brand-ball { border-radius:50%; background:var(--accent2); color:#14233b; box-shadow:inset -4px -4px 0 #14233b24; }
+.app-frame.app-frame .nav-caption { color:#aebbc4; }
+.app-frame.app-frame .nav-item { position:relative; border-radius:4px; color:#e4e9e8; font-weight:700; }
+.app-frame.app-frame .nav-item span { color:var(--accent2); }
+.app-frame.app-frame .nav-item.active,.app-frame.app-frame .nav-item:hover { color:#14233b; background:var(--accent2); }
+.app-frame.app-frame .nav-item.active span,.app-frame.app-frame .nav-item:hover span { color:#14233b; }
+.app-frame.app-frame .sidebar-bottom { border-color:#ffffff30; }
+.app-frame.app-frame .account-button { color:#fff9e9; }
+.app-frame.app-frame .account-button small { color:#cad4dc; }
+.app-frame.app-frame .topbar { background:var(--bar-bg); border-bottom:2px solid var(--ink); }
+.app-frame.app-frame .crumb { color:#4c5b6c; font-weight:700; letter-spacing:.02em; }
+.app-frame.app-frame .page-content { background-image:linear-gradient(120deg,transparent 70%,color-mix(in srgb,var(--accent2) 9%,transparent)); }
+.app-frame.app-frame .eyebrow { font-weight:850; letter-spacing:.16em; }
+.app-frame.app-frame .page-heading h1,.app-frame.app-frame .section-title h2 { letter-spacing:-.055em; }
+.app-frame.app-frame .panel { border:1px solid var(--line); border-radius:4px; background:var(--panel-tint,#fffdf6); box-shadow:4px 4px 0 #14233b0c; }
+.app-frame.app-frame .button { border-radius:4px; letter-spacing:.01em; }
+.app-frame.app-frame .button.primary { background:var(--accent); color:#fff; box-shadow:3px 3px 0 var(--accent2); }
+.app-frame.app-frame .button.outline { border:1px solid var(--ink); color:var(--ink); background:transparent; }
+.app-frame.app-frame .welcome { border-radius:4px; background:linear-gradient(110deg,#14233b 0%,#1a3551 70%,var(--accent) 160%); border-bottom:5px solid var(--accent2); }
+.app-frame.app-frame .welcome:before { content:''; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(125deg,transparent 0 38px,#fff 39px 40px,transparent 41px 80px); opacity:.035; }
+.app-frame.app-frame .welcome h1 { text-transform:uppercase; line-height:1; font-weight:900; font-size:clamp(24px,2.6vw,34px); max-width:none; }
+.app-frame.app-frame .quick-card { border-radius:3px; border:1px solid var(--line); border-top:4px solid var(--accent); background:var(--panel-tint,#fffdf6); box-shadow:3px 3px 0 #14233b12; }
+.app-frame.app-frame .quick-card:nth-child(2) { border-top-color:var(--accent2); }
+.app-frame.app-frame .quick-card:nth-child(3) { border-top-color:#e07154; }
+.app-frame.app-frame .quick-icon { border-radius:2px; font-weight:900; }
+.app-frame.app-frame .match-row { border-bottom:1px solid var(--line); }
+.app-frame.app-frame .team-list button { border-radius:2px; border-left:4px solid transparent; }
+.app-frame.app-frame .team-list button.chosen { border-left-color:var(--accent); background:var(--soft); }
+.app-frame.app-frame .team-avatar { border-radius:50%; border:2px solid var(--accent); background:var(--accent); color:white; }
+.app-frame.app-frame .jersey { background:var(--ink); color:var(--accent2); border-radius:3px; font-size:13px; }
+.app-frame.app-frame .player-form { border-radius:2px; background:var(--soft); }
+.app-frame.app-frame .position-chip,.app-frame.app-frame .status-tag,.app-frame.app-frame .mode-tag { border-radius:3px; font-weight:800; }
+.app-frame.app-frame .match-card { border-radius:4px; border:1px solid var(--line); border-left:5px solid var(--accent); background:var(--panel-tint,#fffdf6); }
+.app-frame.app-frame .match-score b,.app-frame.app-frame .scoreboard-points { font-variant-numeric:tabular-nums; font-weight:900; letter-spacing:-.06em; }
+.app-frame.app-frame .match-score small { letter-spacing:.15em; font-weight:900; }
+.app-frame.app-frame .step-title>span { border-radius:2px; background:var(--ink); color:var(--accent2); }
+.app-frame.app-frame .setup-aside { border-top:4px solid var(--accent); }
+.app-frame.app-frame .court-grid { border-radius:3px; }
+.app-frame.app-frame .court-slot { border-radius:2px; }
+.app-frame.app-frame .scoreboard { border-radius:4px; border-top:4px solid var(--accent); background:var(--panel-tint,#fffdf6); }
+.app-frame.app-frame .match-history,.app-frame.app-frame .modal { border-radius:4px; }
+.app-frame.app-frame .modal { border-top:5px solid var(--accent2); }
+.app-frame.app-frame input,.app-frame.app-frame select,.app-frame.app-frame textarea { border-radius:3px; }
+.app-frame.app-frame .page-pagination button,.app-frame.app-frame .mobile-switch button { border-radius:3px; }
+.app-frame.app-frame .profile-tabs button[aria-pressed='true'] { box-shadow:inset 0 -3px var(--accent2); }
+
+/* El scouting conserva la cancha central y usa señales de mesa de juego. */
+app-scouting app-scouting, app-scouting { --mesa-ink:#14233b; }
+app-scouting .match-console-header.match-console-header { border-radius:4px; border-bottom:4px solid var(--accent2,#ffdb32); background:#14233b; }
+app-scouting .scout-modes.scout-modes button { border-radius:2px; }
+app-scouting .scout-modes.scout-modes button[aria-pressed='true'] { box-shadow:inset 0 -4px var(--accent,#1859d1); }
+app-scouting .quick-court.quick-court { border-radius:4px; }
+app-scouting .match-option.match-option { border-radius:4px; border-left:4px solid var(--accent,#1859d1); }
+app-scouting .history-toggle.history-toggle { border-radius:3px; }
+app-scouting .point-actions button { border-radius:4px; font-weight:900; }
+app-scouting-review .scout-card.scout-card { border-radius:4px; border-top:4px solid var(--accent,#1859d1); }
+
+/* Portada y acceso comparten el lenguaje gráfico sin alterar su estructura. */
+app-landing .masthead.masthead { border-bottom:2px solid #14233b; }
+app-landing .primary.primary, app-landing .login.login { border-radius:3px; }
+app-landing .cover.cover { box-shadow:8px 8px 0 #fbd83b; }
+app-landing .example.example { border:1px solid #a8b4ba; box-shadow:6px 6px 0 #14233b14; }
+app-auth-screen .auth-art.auth-art { background:linear-gradient(145deg,#14233b,#1b4162); border-right:5px solid #fbd83b; }
+app-auth-screen .auth-card.auth-card { border-radius:4px; border-top:5px solid #1859d1; box-shadow:7px 7px 0 #14233b16; }
+app-auth-screen .auth-card input,app-auth-screen .auth-submit.auth-submit { border-radius:3px; }
+@media(max-width:650px) {
+  .app-frame.app-frame .mobile-navigation button { border-radius:3px; }
+  .app-frame.app-frame .welcome h1 { max-width:80%; }
+  app-auth-screen .auth-art.auth-art { border-right:0; border-bottom:4px solid #fbd83b; }
+}
+@media(prefers-reduced-motion:reduce) { .app-frame * { transition-duration:0s !important; animation-duration:0s !important; } }

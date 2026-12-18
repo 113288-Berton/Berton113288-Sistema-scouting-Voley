@@ -26,7 +26,20 @@ services:
       DB_URL: "jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-scouting_voley}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
       DB_USER: ${DB_USER:-scouting}
       DB_PASSWORD: ${DB_PASSWORD:-scouting-local}
-      APP_SEED_DATA: "true"
+      APP_SEED_DATA: ${APP_SEED_DATA:-true}
+      APP_DEMO_EMAIL: ${APP_DEMO_EMAIL:-demo@scouting.local}
+      APP_DEMO_PASSWORD: ${APP_DEMO_PASSWORD:-demo-local-only}
+      APP_AUTH_COOKIE_SECURE: ${APP_AUTH_COOKIE_SECURE:-false}
+      APP_REQUIRE_EMAIL_VERIFICATION: ${APP_REQUIRE_EMAIL_VERIFICATION:-false}
+      APP_MAIL_ENABLED: ${APP_MAIL_ENABLED:-false}
+      APP_FRONTEND_URL: ${APP_FRONTEND_URL:-http://localhost:4200}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@scouting.local}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-true}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
     ports:
       - "8080:8080"
     depends_on:
