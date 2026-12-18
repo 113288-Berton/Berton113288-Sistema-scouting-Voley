@@ -44,9 +44,8 @@ public class Accion {
     @JoinColumn(name = "habilidad_id", nullable = false)
     private Habilidad habilidad;
 
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "evaluacion_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "evaluacion_id")
     private Evaluacion evaluacion;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -56,4 +55,39 @@ public class Accion {
     @Size(max = 500)
     @Column(length = 500)
     private String observacion;
+
+    @Column(name = "activa")
+    private Boolean activa = true;
+
+    @Column(name = "lado_cancha", length = 12)
+    private String ladoCancha;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "zona_destino_id")
+    private ZonaCancha zonaDestino;
+
+    @Column(name = "lado_destino", length = 12)
+    private String ladoDestino;
+
+    // Coordenadas relativas en el campo de destino: profundidad desde la red y ancho desde la izquierda propia.
+    @Column(name = "destino_x")
+    private Double destinoX;
+    @Column(name = "destino_y")
+    private Double destinoY;
+    @Column(name = "destino_fuera")
+    private Boolean destinoFuera;
+    @Column(name = "precision_destino")
+    private Integer precisionDestino;
+
+    @Column(name = "punto_id")
+    private Long puntoId;
+
+    @Column(name = "video_segundos")
+    private Double videoSegundos;
+
+    @Column(name = "rally_clave", length = 36)
+    private String rallyClave;
+
+    @Column(name = "modificada_en")
+    private Instant modificadaEn;
 }

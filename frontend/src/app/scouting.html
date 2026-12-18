@@ -1,0 +1,138 @@
+<div class="scouting-heading"><div><h1>Scouting de acciones</h1></div><button type="button" class="scout-secondary" [disabled]="busy() || refreshing() || loading()" (click)="refresh()">↻ Actualizar partidos</button></div>
+@if(liveWarning()){<p role="status">Actualización en vivo interrumpida. Reintentando…</p>}
+@if(error()){<div class="scout-alert error" role="alert">{{error()}}</div>} @if(notice()){<div class="scout-alert success" role="status">{{notice()}}</div>}
+@if(!selectedMatch()){
+  @if(refreshing()){<p class="match-list-status" role="status">Cargando partidos…</p>}
+  @else if(matches().length){
+    <section class="match-picker" aria-labelledby="match-picker-title">
+      <div class="match-picker-heading"><div><h2 id="match-picker-title">Elegí un partido</h2><p>Seleccioná un encuentro para registrar o revisar sus acciones.</p></div><span>{{matches().length}} {{matches().length === 1 ? 'partido' : 'partidos'}}</span></div>
+      <div class="match-picker-grid">
+        @for(m of matches().slice(matchesPage()*matchesPerPage,(matchesPage()+1)*matchesPerPage);track m.id){
+          <button type="button" class="match-option" [disabled]="busy() || refreshing()" (click)="selectMatch(m.id)">
+            <span class="match-option-top"><span class="match-state" [class.in-progress]="m.estado === 'EN_CURSO'" [class.finished]="m.estado === 'FINALIZADO'">{{m.estado === 'EN_CURSO' ? 'En juego' : m.estado === 'FINALIZADO' ? 'Finalizado' : 'Programado'}}</span><time>{{m.fechaHora | date:'dd/MM/yyyy · HH:mm'}}</time></span>
+            <span class="match-option-teams"><strong>{{m.local.nombre}}</strong><span>vs</span><strong>{{m.visitante.nombre}}</strong></span>
+            <span class="match-option-bottom">{{m.estado === 'PROGRAMADO' ? 'Abrir e iniciar partido' : 'Abrir scouting'}} <span aria-hidden="true">›</span></span>
+          </button>
+        }
+      </div>
+      @if(matches().length>matchesPerPage){<div class="page-pagination"><button type="button" [disabled]="matchesPage()===0" (click)="matchesPage.set(matchesPage()-1)">← Anterior</button><span>{{matchesPage()+1}} / {{Math.ceil(matches().length/matchesPerPage)}}</span><button type="button" [disabled]="(matchesPage()+1)*matchesPerPage>=matches().length" (click)="matchesPage.set(matchesPage()+1)">Siguiente →</button></div>}
+    </section>
+  } @else if(!error()){<div class="scout-empty">Todavía no hay partidos. Configurá e iniciá uno desde la pestaña Partidos para comenzar.</div>}
+}
+@if(selectedMatch();as match){
+  <section class="match-console-header" aria-label="Marcador del partido">
+    <div class="console-team local-team"><span>LOCAL</span><strong>{{match.local.nombre}}</strong><b>{{selectedSet()?.puntosLocal ?? 0}}</b></div>
+    <div class="console-center"><span>SET {{selectedSet()?.numero ?? '—'}}</span><div class="choice-field"><span>Ver set</span><app-visual-choice label="Elegir set" [disabled]="busy() || loading() || refreshing()" [value]="setId()" [options]="setOptions()" (valueChange)="selectSet($event)" /></div><button type="button" class="scout-secondary" [disabled]="busy() || refreshing()" (click)="selectMatch(null)">Cambiar partido</button></div>
+    <div class="console-team away-team"><span>VISITANTE</span><strong>{{match.visitante.nombre}}</strong><b>{{selectedSet()?.puntosVisitante ?? 0}}</b></div>
+  </section>
+}
+@if(selectedMatch();as m){
+  <nav class="scout-modes" aria-label="Herramientas de scouting">
+    <button type="button" [attr.aria-pressed]="mode()==='registro'" [disabled]="busy()" (click)="selectMode('registro')">Registrar jugada</button>
+    <button type="button" [attr.aria-pressed]="mode()==='lectura'" [disabled]="busy()" (click)="selectMode('lectura')">Lectura del partido</button>
+  </nav>
+  @if(loading() || refreshing()){<p role="status">Cargando datos del partido…</p>}
+  @else if(contextReady()){
+  @if(mode()==='lectura'){@if(catalog(); as options){<app-scouting-review [match]="m" [actions]="matchActions()" [players]="players()" [catalog]="options" />}}
+  @else if(selectedSet();as set){<div class="rally-console">
+  <section class="scout-card quick-court">
+    <div class="court-heading"><div><strong>Cancha en vivo</strong><small>{{set.estado==='PENDIENTE' ? 'Iniciá el partido para registrar acciones' : destinoActivo ? (precision===3 ? 'Tocá una de las 9 zonas tácticas para marcar el destino' : 'Tocá una de las 36 subzonas para marcar el destino') : 'Tocá al jugador que intervino'}}</small></div><div class="court-tools">@if(destinoActivo){<button type="button" class="scout-secondary" (click)="destinoActivo = false">Volver al contacto</button>}<button type="button" class="history-toggle" [disabled]="busy() || destinoActivo || !!form.zonaId || editing!==null || rallyActions().length>0 || set.estado!=='EN_CURSO'" (click)="openChanges()" title="Disponible entre rallies">Cambios</button><button type="button" class="history-toggle" [attr.aria-expanded]="historyOpen" (click)="historyOpen=!historyOpen;historyPage=0">Contactos · {{actions().length}}</button></div></div>
+    @if(destinoActivo){<div class="outside-actions"><span>Precisión</span><button type="button" [attr.aria-pressed]="precision===3" (click)="precision=3">9 zonas</button><button type="button" [attr.aria-pressed]="precision===6" (click)="precision=6">36 subzonas</button><span>¿Salió?</span><button type="button" [disabled]="busy()" (click)="chooseOutside('LOCAL')">Afuera · {{m.local.nombre}}</button><button type="button" [disabled]="busy()" (click)="chooseOutside('VISITANTE')">Afuera · {{m.visitante.nombre}}</button></div>}
+    @if(set.estado==='PENDIENTE'){<div class="scout-pending" role="status"><div><strong>El partido todavía no comenzó</strong><span>Iniciá el partido para seleccionar jugadores y registrar acciones.</span></div>@if(m.estado==='PROGRAMADO'){<button type="button" [disabled]="busy()" (click)="startMatch()">{{busy() ? 'Iniciando…' : 'Iniciar partido'}}</button>}</div>}
+    @if(ballPath().servingTeam; as servingTeam){<p class="serve-indicator">🏐 Turno de saque: <strong>{{servingTeam.nombre}}</strong></p>}
+    <div class="court-names"><b>{{m.local.nombre}}</b><b>{{m.visitante.nombre}}</b></div>
+    <div class="court-workspace">
+      <aside class="court-roster local-roster" [attr.aria-label]="'Suplentes de '+m.local.nombre"><strong>Banco · {{m.local.nombre}}</strong><div>@for(p of visibleBench(m.local.id);track p.id){<button type="button" [disabled]="busy() || destinoActivo || !!form.zonaId || editing!==null || rallyActions().length>0 || set.estado!=='EN_CURSO' || p.posicion==='LIBERO'" [attr.aria-label]="'Cambio: ingresar '+p.nombre+' de '+m.local.nombre" [title]="p.posicion==='LIBERO'?'Líbero · ingreso automático':p.nombre+' · iniciar cambio'" (click)="openChanges(p)">{{p.numeroCamiseta}}</button>}@empty{<small>Sin suplentes</small>}</div>@if(bench(m.local.id).length>benchPageSize){<nav class="bench-pages" aria-label="Páginas de suplentes locales"><button type="button" [disabled]="benchPage(m.local.id)===0" (click)="setBenchPage(m.local.id,benchPage(m.local.id)-1)" aria-label="Suplentes anteriores">‹</button><span>{{benchPage(m.local.id)+1}}/{{Math.ceil(bench(m.local.id).length/benchPageSize)}}</span><button type="button" [disabled]="(benchPage(m.local.id)+1)*benchPageSize>=bench(m.local.id).length" (click)="setBenchPage(m.local.id,benchPage(m.local.id)+1)" aria-label="Más suplentes">›</button></nav>}</aside>
+      <div class="court-main"><div class="court-visual"><svg class="scout-court" [class.picking-destination]="destinoActivo" viewBox="0 0 500 280" role="group" aria-label="Seleccionar zona de cancha" [attr.aria-describedby]="fieldErrors()['zonaId'] || fieldErrors()['ladoCancha'] ? 'zona-error' : null"><rect width="500" height="280" rx="18" fill="#244f64"/><rect x="20" y="20" width="460" height="240" fill="#edb878" stroke="#fff5df" stroke-width="3"/><path d="M250 20V260" stroke="#fff" stroke-width="6"/>
+@for(field of [{side:'LOCAL',team:m.local},{side:'VISITANTE',team:m.visitante}];track field.side){
+  @for(slot of slots;track slot.zone){
+    @let x = field.side==='LOCAL' ? slot.x+4 : 386-slot.x;
+    @let y = field.side==='LOCAL' ? slot.y+4 : 200-slot.y;
+    @let player = courtPlayers().get(field.team.id+'-'+slot.zone);
+    <g [attr.transform]="'translate('+x+' '+y+')'">
+      <g aria-hidden="true">
+        <rect width="106" height="72" rx="7" class="zone" [class.selected]="selectedZone(field.side,slot.zone)"/>
+        <text x="16" y="17" class="zone-text sector-code">{{slot.zone}}</text>
+      </g>
+      @if(player){
+        <g class="court-shirt" [class.away]="field.side==='VISITANTE'" [class.libero]="player.posicion==='LIBERO'" role="button" [attr.tabindex]="set.estado==='PENDIENTE' ? -1 : 0" [attr.aria-disabled]="busy() || set.estado==='PENDIENTE'"
+           [attr.aria-label]="field.team.nombre+', camiseta '+player.numeroCamiseta+', '+player.nombre+(player.posicion==='LIBERO'?', líbero':'')+', '+slot.zone"
+           (click)="chooseCourtPlayer(field.side,slot.zone,player)" (keydown.enter)="chooseCourtPlayer(field.side,slot.zone,player)"
+           (keydown.space)="$event.preventDefault();chooseCourtPlayer(field.side,slot.zone,player)">
+          <circle cx="54" cy="40" r="23"/><text x="54" y="46">{{player.numeroCamiseta}}</text>
+        </g>
+      }
+    </g>
+  }
+}
+@if(destinoActivo){
+  @for(field of [{side:'LOCAL',team:m.local},{side:'VISITANTE',team:m.visitante}];track field.side){
+    @for(zone of targets;track zone.label){
+      @let size = precision===3 ? 1 : .5;
+      @let depth = zone.depth+(precision===3 ? 0 : zone.subDepth/2);
+      @let lane = zone.lane+(precision===3 ? 0 : zone.subLane/2);
+      @let zx = field.side==='LOCAL' ? 250-(depth+size)*230/3 : 250+depth*230/3;
+      @let zy = field.side==='LOCAL' ? 20+lane*80 : 20+(3-lane-size)*80;
+      <g class="tactical-target" [class.fine]="precision===6" role="button" tabindex="0" [attr.aria-label]="field.team.nombre+', zona táctica '+zone.label"
+         (click)="chooseTacticalDestination(field.side,zone.depth,zone.lane,zone.subDepth,zone.subLane)" (keydown.enter)="chooseTacticalDestination(field.side,zone.depth,zone.lane,zone.subDepth,zone.subLane)" (keydown.space)="$event.preventDefault();chooseTacticalDestination(field.side,zone.depth,zone.lane,zone.subDepth,zone.subLane)">
+        <rect [attr.x]="zx+1" [attr.y]="zy+1" [attr.width]="size*230/3-2" [attr.height]="size*80-2" rx="3"/>
+        <text [attr.x]="zx+size*230/6" [attr.y]="zy+size*40+(precision===3?7:4)">{{zone.label}}</text>
+      </g>
+    }
+  }
+  <!-- Las marcas están por encima de la cuadrícula, sin interceptar los toques. -->
+  <g class="tactical-court-lines" aria-hidden="true" pointer-events="none">
+    <rect x="20" y="20" width="460" height="240" fill="none" class="tactical-boundary"/>
+    <path d="M173.33 20V260 M326.67 20V260" class="tactical-attack-lines"/>
+    <rect x="245.5" y="16" width="9" height="248" rx="1" class="tactical-net"/>
+    <path d="M246 28H254 M246 44H254 M246 60H254 M246 76H254 M246 92H254 M246 108H254 M246 124H254 M246 140H254 M246 156H254 M246 172H254 M246 188H254 M246 204H254 M246 220H254 M246 236H254 M246 252H254 M250 17V263" class="tactical-net-mesh"/>
+    <circle cx="250" cy="16" r="3" class="tactical-net-post"/>
+    <circle cx="250" cy="264" r="3" class="tactical-net-post"/>
+  </g>
+}
+@let trajectory = ballPath();
+@if(trajectory.ball; as ball){
+  <g class="ball-trajectory" aria-hidden="true">
+    @if(trajectory.origin && trajectory.destination){
+      <line [attr.x1]="trajectory.origin.x" [attr.y1]="trajectory.origin.y" [attr.x2]="trajectory.destination.x" [attr.y2]="trajectory.destination.y" class="ball-path-shadow"/>
+      <line [attr.x1]="trajectory.origin.x" [attr.y1]="trajectory.origin.y" [attr.x2]="trajectory.destination.x" [attr.y2]="trajectory.destination.y" class="ball-path-line"/>
+      <circle [attr.cx]="trajectory.origin.x" [attr.cy]="trajectory.origin.y" r="5" class="ball-origin"/>
+    }
+  </g>
+}
+</svg>
+@if(form.zonaId && !destinoActivo){
+<section class="court-action-panel" [class.visitor-panel]="form.ladoCancha==='VISITANTE'" [class.libero-panel]="selectedExecutor()?.posicion==='LIBERO'" [class.editing-panel]="editing!==null" aria-label="Contacto en cancha">
+  <div class="court-panel-heading"><div><small>{{form.ladoCancha==='LOCAL'?m.local.nombre:m.visitante.nombre}} · {{catalog()?.zonas?.find(z=>z.id===form.zonaId)?.nombre}}</small><strong>@if(selectedExecutor();as player){#{{player.numeroCamiseta}} {{player.nombre}}}@else{Elegí el jugador}@if(editing !== null){ · edición}</strong></div><button type="button" class="court-cancel" [disabled]="busy()" (click)="resetForm()">Cancelar</button></div>
+  @if(form.jugadorId){<div class="assessment" role="group" aria-label="Valoración opcional del contacto"><span>Valoración <small>opcional</small></span><div><button type="button" [disabled]="busy()" [attr.aria-pressed]="form.evaluacionId===null" (click)="setAssessment(null)">Sin evaluar</button><button type="button" class="positive" [disabled]="busy() || !assessmentId('Positiva')" [attr.aria-pressed]="form.evaluacionId!==null && form.evaluacionId===assessmentId('Positiva')" (click)="setAssessment(assessmentId('Positiva'))">＋ Positiva</button><button type="button" class="negative" [disabled]="busy() || !assessmentId('Error')" [attr.aria-pressed]="form.evaluacionId!==null && form.evaluacionId===assessmentId('Error')" (click)="setAssessment(assessmentId('Error'))">× Error</button></div>@if(form.evaluacionId!==null && form.evaluacionId!==assessmentId('Positiva') && form.evaluacionId!==assessmentId('Error')){<small>Valoración anterior: {{assessmentName()}}</small>}</div>}
+  @if(!form.jugadorId){
+    <p class="court-panel-prompt">Seleccioná al jugador en la cancha o en el plantel.</p>
+  }@else if(!form.habilidadId){
+    <p class="court-panel-prompt">¿Qué hizo?</p>
+    <div class="court-choices">@for(h of availableSkills();track h.id){<button type="button" [disabled]="busy()" (click)="chooseSkill(h.id)">{{h.nombre}}</button>}</div>
+  }@else{
+    <div class="chosen-skill"><strong>{{catalog()?.habilidades?.find(h=>h.id===form.habilidadId)?.nombre}}</strong><button type="button" [disabled]="busy()" (click)="form.habilidadId=null">Cambiar</button></div>
+    <p class="court-panel-prompt">{{busy()?'Guardando…':'Elegí dónde llegó la pelota'}}</p>
+    <button type="button" class="court-destination" [disabled]="busy()" (click)="destinoActivo=true">Marcar destino en la cancha</button>
+    @if(editing !== null){<button type="button" class="court-destination" [disabled]="busy()" (click)="save()">Guardar cambios</button><label class="court-note">Observación<input [(ngModel)]="form.observacion" maxlength="500" [disabled]="busy()"></label>}
+  }
+</section>
+}
+@if(trajectory.ball; as ball){<svg class="ball-overlay" viewBox="0 0 500 280" aria-hidden="true"><g [attr.transform]="'translate('+ball.x+' '+ball.y+')'" class="ball-marker">
+  <circle r="15" class="ball-halo"/><circle r="11" class="ball-fill"/>
+  <path d="M-9 -2 Q-1 -4 3 -10 M-5 9 Q-4 1 4 -3 M9 4 Q4 0 3 -7" class="ball-seams"/>
+</g></svg>}
+</div>
+@if(trajectory.location){<p class="zone-selected" role="status">🏐 {{trajectory.location}}</p>}
+@if(fieldErrors()['zonaId'] || fieldErrors()['ladoCancha']){<p id="zona-error" class="field-error">{{fieldErrors()['zonaId'] || fieldErrors()['ladoCancha']}}</p>}
+</div>
+      <aside class="court-roster away-roster" [attr.aria-label]="'Suplentes de '+m.visitante.nombre"><strong>Banco · {{m.visitante.nombre}}</strong><div>@for(p of visibleBench(m.visitante.id);track p.id){<button type="button" [disabled]="busy() || destinoActivo || !!form.zonaId || editing!==null || rallyActions().length>0 || set.estado!=='EN_CURSO' || p.posicion==='LIBERO'" [attr.aria-label]="'Cambio: ingresar '+p.nombre+' de '+m.visitante.nombre" [title]="p.posicion==='LIBERO'?'Líbero · ingreso automático':p.nombre+' · iniciar cambio'" (click)="openChanges(p)">{{p.numeroCamiseta}}</button>}@empty{<small>Sin suplentes</small>}</div>@if(bench(m.visitante.id).length>benchPageSize){<nav class="bench-pages" aria-label="Páginas de suplentes visitantes"><button type="button" [disabled]="benchPage(m.visitante.id)===0" (click)="setBenchPage(m.visitante.id,benchPage(m.visitante.id)-1)" aria-label="Suplentes anteriores">‹</button><span>{{benchPage(m.visitante.id)+1}}/{{Math.ceil(bench(m.visitante.id).length/benchPageSize)}}</span><button type="button" [disabled]="(benchPage(m.visitante.id)+1)*benchPageSize>=bench(m.visitante.id).length" (click)="setBenchPage(m.visitante.id,benchPage(m.visitante.id)+1)" aria-label="Más suplentes">›</button></nav>}</aside>
+    </div>
+    @if(set.estado==='EN_CURSO'){<div class="point-actions"><button type="button" class="point-local" [disabled]="busy() || !!form.zonaId || editing !== null" (click)="closeRally(m.local.id)"><small>PUNTO PARA</small>{{m.local.nombre}}</button><span>Cuando termina la jugada</span><button type="button" class="point-away" [disabled]="busy() || !!form.zonaId || editing !== null" (click)="closeRally(m.visitante.id)"><small>PUNTO PARA</small>{{m.visitante.nombre}}</button></div>}
+    @else if(set.estado!=='PENDIENTE') {<p class="set-message">Set finalizado. Podés revisar y corregir sus contactos.</p>}
+  </section>
+  @if(changeOpen){<div class="substitution-backdrop"><section class="substitution-dialog" role="dialog" aria-modal="true" aria-labelledby="change-title"><div class="substitution-heading"><div><small>ENTRE RALLIES</small><h2 id="change-title">Cambio de jugador</h2></div><button type="button" class="history-close" aria-label="Cerrar cambios" [disabled]="busy()" (click)="changeOpen=false">×</button></div><div class="substitution-teams" role="group" aria-label="Equipo del cambio">@for(team of [m.local,m.visitante];track team.id){<button type="button" [attr.aria-pressed]="changeTeam===team.id" (click)="selectChangeTeam(team.id)">{{team.nombre}}</button>}</div><div class="substitution-fields"><div><span>Sale · en cancha</span><app-visual-choice label="Jugador que sale" [value]="changeOut" [options]="changeOptions(true)" (valueChange)="changeOut=$event" /></div><div><span>Entra · suplente</span><app-visual-choice label="Jugador que entra" [value]="changeIn" [options]="changeOptions(false)" (valueChange)="changeIn=$event" /></div></div><p>Máximo 6 cambios por equipo y set. El titular solo puede regresar por su suplente.</p>@if(error()){<p class="substitution-error" role="alert">{{error()}}</p>}<div class="substitution-actions"><button type="button" [disabled]="busy()" (click)="changeOpen=false">Cancelar</button><button type="button" [disabled]="busy() || !changeOut || !changeIn" (click)="saveChange()">{{busy()?'Guardando…':'Confirmar cambio'}}</button></div></section></div>}
+  @if(historyOpen){<aside class="scout-card quick-history" aria-label="Historial de contactos"><div class="history-heading"><div><span>EN VIVO</span><h2>Contactos · {{actions().length}}</h2></div><button type="button" class="history-close" (click)="historyOpen=false" aria-label="Cerrar historial">×</button></div><p class="scout-help">Rally actual · {{rallyActions().length}} contactos</p><div class="action-list">@for(a of actions().slice().reverse().slice(historyPage*historyPerPage,(historyPage+1)*historyPerPage);track a.id){<article class="action-item" [class.cancelled]="!a.activa"><div class="action-top"><b>{{a.habilidad}}</b>@if(!a.activa){<span>ANULADA</span>}</div><p>{{a.jugador || 'Sin jugador identificado'}} · {{a.equipo}}</p><small>{{a.zona || 'Sin zona registrada'}} @if(a.ladoCancha){· {{a.ladoCancha==='LOCAL'?m.local.nombre:m.visitante.nombre}}} @if(a.ladoDestino){→ {{a.destinoFuera ? 'Afuera' : a.destinoX != null ? 'Zona táctica '+tacticalLabel(a.destinoX,a.destinoY,a.precisionDestino) : (catalog()?.zonas?.find(z=>z.id===a.zonaDestinoId)?.nombre || 'Sin zona')}} · {{a.ladoDestino==='LOCAL'?m.local.nombre:m.visitante.nombre}}} · {{a.registradaEn | date:'HH:mm:ss'}}</small>@if(a.observacion){<p>{{a.observacion}}</p>}@if(a.activa){<div class="action-buttons"><button type="button" [disabled]="busy()" (click)="edit(a);historyOpen=false">Editar</button><button type="button" [disabled]="busy()" (click)="cancel(a)">Anular</button></div>}</article>}@empty{<div class="scout-empty">Los contactos aparecerán acá.</div>}</div>@if(actions().length>historyPerPage){<div class="page-pagination"><button type="button" [disabled]="historyPage===0" (click)="historyPage=historyPage-1">← Anterior</button><span>{{historyPage+1}} / {{Math.ceil(actions().length/historyPerPage)}}</span><button type="button" [disabled]="(historyPage+1)*historyPerPage>=actions().length" (click)="historyPage=historyPage+1">Siguiente →</button></div>}</aside>}
+</div>
+}}}
+

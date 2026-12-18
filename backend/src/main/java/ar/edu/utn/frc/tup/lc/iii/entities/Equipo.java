@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "equipos", uniqueConstraints = @UniqueConstraint(name = "uk_equipo_nombre", columnNames = "nombre"))
+@Table(name = "equipos", uniqueConstraints = @UniqueConstraint(name = "uk_equipo_nombre_propietario", columnNames = {"nombre", "propietario_id"}))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,6 +25,10 @@ public class Equipo {
     @Size(max = 100)
     @Column(nullable = false, length = 100)
     private String nombre;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "propietario_id")
+    private Usuario propietario;
 
     @OneToMany(mappedBy = "equipo", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Jugador> jugadores = new ArrayList<>();

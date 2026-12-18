@@ -1,0 +1,49 @@
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="wordmark" routerLink="/" aria-label="Seis en Juego, presentación">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M20 20Q10 17 9 7m11 13Q19 9 29 6M20 20q10 1 16 8M20 20Q13 30 4 25m16-5q5 9 1 17M6 13q3 9 10 11m8-20q-8 8-8 14m13 5q2 7-1 12"/></svg>
+      Seis en Juego
+    </a>
+    <nav aria-label="Presentación"><a class="explore" href="#proyecto">El proyecto</a><a class="login" routerLink="/ingresar">Iniciar sesión</a></nav>
+  </div>
+</header>
+<main>
+  <section class="wrap hero" aria-labelledby="titulo">
+    <div class="hero-copy">
+      <p class="kicker">Scouting de vóley</p>
+      <h1 id="titulo">El juego <br>detrás del <em>punto.<svg viewBox="0 0 240 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16Q98 0 234 6M45 19Q133 8 204 11"/></svg></em></h1>
+      <p class="intro">Llevá la planilla desde el banco y volvé a cada jugada para entender dónde, cómo y quién tocó la pelota.</p>
+      <a class="primary" routerLink="/ingresar">Ingresar a la aplicación</a>
+    </div>
+    <figure class="cover">
+      <img [src]="'/presentacion/' + actions[actionIndex()].imagen + '.svg'" width="720" height="520" fetchpriority="high" [alt]="actions[actionIndex()].nombre + '. ' + actions[actionIndex()].detalle + '. Una flecha muestra el recorrido de la pelota sobre la cancha.'">
+      <figcaption><strong>{{actions[actionIndex()].nombre}}</strong><span>{{actions[actionIndex()].detalle}}</span></figcaption>
+      <div class="action-dots" role="group" aria-label="Elegir acción ilustrada">@for(action of actions;track action.imagen;let i=$index){<button type="button" [attr.aria-label]="'Mostrar '+action.nombre" [attr.aria-pressed]="actionIndex()===i" (click)="actionIndex.set(i)"></button>}</div>
+    </figure>
+  </section>
+  <section class="project" id="proyecto" aria-labelledby="proyecto-titulo">
+    <div class="wrap">
+      <header class="section-title">
+        <div><p class="kicker">El proyecto</p><h2 id="proyecto-titulo">Todo empieza en la cancha.</h2></div>
+        <div class="switch" role="group" aria-label="Ejemplo de juego">
+          <button type="button" [attr.aria-pressed]="selected() === 'planilla'" (click)="selected.set('planilla')" aria-controls="ejemplo">Planilla de partido</button>
+          <button type="button" [attr.aria-pressed]="selected() === 'scouting'" (click)="selected.set('scouting')" aria-controls="ejemplo">Scouting de acciones</button>
+        <button type="button" [attr.aria-pressed]="selected() === 'equipos'" (click)="selected.set('equipos')" aria-controls="ejemplo">Tu equipo</button>
+        </div>
+      </header>
+      @let example = examples[selected()];
+      <article class="example" id="ejemplo" aria-labelledby="ejemplo-titulo">
+        <figure class="diagram">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" [srcset]="'/presentacion/' + example.asset + '.png'"/>
+            <img [src]="'/presentacion/' + example.asset + '.gif'" [alt]="example.alt" width="1200" height="600" loading="lazy">
+          </picture>
+          <figcaption>{{example.caption}}</figcaption>
+        </figure>
+        <div class="notes" aria-live="polite">
+          <h3 id="ejemplo-titulo">{{example.title}}</h3><p>{{example.description}}</p><p>{{example.detail}}</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>

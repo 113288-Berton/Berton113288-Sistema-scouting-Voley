@@ -12,6 +12,7 @@ public interface PuntoSetRepository extends JpaRepository<PuntoSet, Long> {
     List<PuntoSet> findBySetPartidoIdOrderBySecuenciaAsc(Long setPartidoId);
     Optional<PuntoSet> findFirstBySetPartidoIdAndEquipoAnotadorIdAndActivoTrueOrderBySecuenciaDesc(
             Long setPartidoId, Long equipoId);
+    Optional<PuntoSet> findByRallyClave(String rallyClave);
     @Query("select coalesce(max(p.secuencia), 0) from PuntoSet p where p.setPartido.id = :setId")
     Integer maxSecuencia(@Param("setId") Long setId);
 }

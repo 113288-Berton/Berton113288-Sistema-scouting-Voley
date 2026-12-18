@@ -1,0 +1,15 @@
+.filters { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr)); margin:20px 0; }
+.review-court { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+.review-court section { min-width:0; }
+.review-court h3 { margin:0; padding:8px 4px; font-size:1rem; text-align:center; overflow-wrap:anywhere; }
+.half-court { display:grid; grid-template-columns:1fr 1fr; gap:3px; background:#fff9df; border:3px solid #e1b375; }
+.half-court.tactical { grid-template-columns:repeat(3,1fr); }
+.half-court div { display:grid; place-items:center; gap:2px; padding:12px 4px; background:#ffedce; color:#674c30; }
+.half-court .occupied { color:white; background:#245169; }
+.half-court span { font-size:.8rem; }
+.half-court strong { font-size:1.35rem; }
+.review-summary { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1.2rem; margin:1.2rem 0; }
+.review-summary span { color:#44556b; }
+summary { cursor:pointer; font-weight:700; padding:10px 0; }
+.entry { border-top:1px solid var(--line,#dce4ef); padding:.8rem 0; line-height:1.5; }
+.entry small { color:#526277; }
